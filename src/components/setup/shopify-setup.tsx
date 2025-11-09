@@ -410,6 +410,24 @@ export function ShopifySetup() {
                 </div>
               </div>
 
+              {/* Security & Persistence Note */}
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                padding: '12px 16px',
+                background: 'rgba(34, 197, 94, 0.1)',
+                border: '1px solid rgba(34, 197, 94, 0.2)',
+                borderRadius: '8px',
+                color: 'rgba(255, 255, 255, 0.9)',
+                fontSize: '0.9rem'
+              }}>
+                <Lock size={16} style={{ color: '#22c55e' }} />
+                <span>
+                  Your credentials are stored securely in your browser and will be remembered for future visits.
+                </span>
+              </div>
+
               {/* Submit Button */}
               <button
                 type="submit"

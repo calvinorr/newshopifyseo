@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { fetchShopifyData } from '@/lib/shopify';
+import { fetchShopifyData, ChannelMetrics, ChannelKey, ExtendedAnalyticsData } from '@/lib/shopify';
+import { classifyOrderChannel } from '@/lib/channel-attribution';
 import { format, parseISO } from 'date-fns';
 
 export async function POST(request: NextRequest) {
@@ -132,7 +133,86 @@ export async function POST(request: NextRequest) {
       .sort((a, b) => b.count - a.count)
       .slice(0, 5);
     
-    const analyticsData = {
+    // Process channel attribution for each order
+    const channelAggregation = new Map<ChannelKey, {
+      orders: number;
+      revenue: number;
+      newCustomers: Set<string>;
+      returningCustomers: Set<string>;
+    }>();
+
+    // Helper function to determine if a customer is new based on order date
+    const determineCustomerType = (order: Record<string, unknown>, customerId: string): 'new' | 'returning' => {
+      if (!customerId) return 'new'; // Guest checkout = new
+
+      const orderDate = new Date(order.created_at as string);
+      
+      // Check if customer has previous orders before this one
+      const hasEarlierOrders = orders.some((o: Record<string, unknown>) => 
+        o.customer && 
+        (o.customer as Record<string, unknown>).id === customerId && 
+        new Date(o.created_at as string) < orderDate
+      );
+
+      return hasEarlierOrders ? 'returning' : 'new';
+    };
+
+    // Process each order for channel attribution
+    for (const order of orders) {
+      try {
+        // Classify the channel for this order
+        const channel = classifyOrderChannel({
+          referring_site: order.referring_site as string | null,
+          landing_site: order.landing_site as string | null,
+          source_name: order.source_name as string | null,
+        });
+
+        // Get or create aggregation data for this channel
+        const current = channelAggregation.get(channel) || {
+          orders: 0,
+          revenue: 0,
+          newCustomers: new Set<string>(),
+          returningCustomers: new Set<string>(),
+        };
+
+        // Update order count and revenue
+        current.orders += 1;
+        current.revenue += parseFloat((order.total_price as string) || '0');
+
+        // Track customer type if customer data exists
+        const customer = order.customer as Record<string, unknown> | undefined;
+        if (customer?.id) {
+          const customerId = String(customer.id);
+          const customerType = determineCustomerType(order, customerId);
+          
+          if (customerType === 'new') {
+            current.newCustomers.add(customerId);
+          } else {
+            current.returningCustomers.add(customerId);
+          }
+        }
+
+        channelAggregation.set(channel, current);
+      } catch (error) {
+        console.warn('Channel classification failed for order:', order.id, error);
+        // Continue processing other orders even if one fails
+      }
+    }
+
+    // Calculate final channel metrics
+    const channels: ChannelMetrics[] = Array.from(channelAggregation.entries())
+      .map(([channel, data]) => ({
+        channel,
+        orders: data.orders,
+        revenue: data.revenue,
+        averageOrderValue: data.orders > 0 ? data.revenue / data.orders : 0,
+        newCustomers: data.newCustomers.size,
+        returningCustomers: data.returningCustomers.size,
+        shareOfRevenue: totalRevenue > 0 ? (data.revenue / totalRevenue) * 100 : 0,
+      }))
+      .sort((a, b) => b.revenue - a.revenue); // Sort by revenue (highest first)
+    
+    const analyticsData: ExtendedAnalyticsData = {
       sales: {
         totalRevenue,
         totalOrders,
@@ -152,6 +232,7 @@ export async function POST(request: NextRequest) {
         start: dateRange.start,
         end: dateRange.end,
       },
+      channels,
     };
     
     return NextResponse.json(analyticsData);

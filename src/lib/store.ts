@@ -1,5 +1,7 @@
 import { create } from 'zustand';
-import { AnalyticsData } from './shopify';
+import { persist } from 'zustand/middleware';
+import React from 'react';
+import { ExtendedAnalyticsData, ChannelMetrics, ChannelKey } from './shopify';
 
 interface DateRange {
   start: Date;
@@ -8,7 +10,7 @@ interface DateRange {
 
 interface AnalyticsStore {
   // Data
-  analyticsData: AnalyticsData | null;
+  analyticsData: ExtendedAnalyticsData | null;
   isLoading: boolean;
   error: string | null;
   
@@ -23,7 +25,7 @@ interface AnalyticsStore {
   } | null;
   
   // Actions
-  setAnalyticsData: (data: AnalyticsData) => void;
+  setAnalyticsData: (data: ExtendedAnalyticsData) => void;
   setLoading: (loading: boolean) => void;
   setError: (error: string | null) => void;
   setDateRange: (range: DateRange) => void;
@@ -33,9 +35,16 @@ interface AnalyticsStore {
   // Data fetching
   fetchAnalyticsData: () => Promise<void>;
   refreshData: () => Promise<void>;
+
+  // Channel helper functions
+  getChannelByName: (channelName: ChannelKey) => ChannelMetrics | undefined;
+  getTopChannels: (limit?: number) => ChannelMetrics[];
+  getTotalChannelRevenue: () => number;
 }
 
-export const useAnalyticsStore = create<AnalyticsStore>((set, get) => ({
+export const useAnalyticsStore = create<AnalyticsStore>()(
+  persist(
+    (set, get) => ({
   // Initial state
   analyticsData: null,
   isLoading: false,
@@ -100,7 +109,44 @@ export const useAnalyticsStore = create<AnalyticsStore>((set, get) => ({
     const { fetchAnalyticsData } = get();
     await fetchAnalyticsData();
   },
-}));
+
+  // Channel helper functions
+  getChannelByName: (channelName: ChannelKey) => {
+    const data = get().analyticsData;
+    return data?.channels?.find(c => c.channel === channelName);
+  },
+
+  getTopChannels: (limit = 10) => {
+    const data = get().analyticsData;
+    return data?.channels?.slice(0, limit) || [];
+  },
+
+  getTotalChannelRevenue: () => {
+    const data = get().analyticsData;
+    return data?.channels?.reduce((sum, c) => sum + c.revenue, 0) || 0;
+  },
+    }),
+    {
+      name: 'shopify-analytics-storage',
+      partialize: (state) => ({ 
+        shopifyConfig: state.shopifyConfig,
+        dateRange: {
+          start: state.dateRange.start.toISOString(),
+          end: state.dateRange.end.toISOString(),
+        },
+        selectedMetrics: state.selectedMetrics
+      }),
+      merge: (persistedState, currentState) => ({
+        ...currentState,
+        ...(persistedState as any),
+        dateRange: {
+          start: new Date((persistedState as any)?.dateRange?.start || Date.now() - 30 * 24 * 60 * 60 * 1000),
+          end: new Date((persistedState as any)?.dateRange?.end || Date.now()),
+        },
+      }),
+    }
+  )
+);
 
 // Selector hooks for specific data
 export const useAnalyticsData = () => useAnalyticsStore((state) => state.analyticsData);
@@ -109,3 +155,14 @@ export const useError = () => useAnalyticsStore((state) => state.error);
 export const useDateRange = () => useAnalyticsStore((state) => state.dateRange);
 export const useSelectedMetrics = () => useAnalyticsStore((state) => state.selectedMetrics);
 export const useShopifyConfig = () => useAnalyticsStore((state) => state.shopifyConfig);
+
+// Auto-load hook - automatically fetches data if config exists
+export const useAutoLoadData = () => {
+  const { shopifyConfig, analyticsData, fetchAnalyticsData } = useAnalyticsStore();
+  
+  React.useEffect(() => {
+    if (shopifyConfig && !analyticsData) {
+      fetchAnalyticsData();
+    }
+  }, [shopifyConfig, analyticsData, fetchAnalyticsData]);
+};

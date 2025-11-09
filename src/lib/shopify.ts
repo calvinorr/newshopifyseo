@@ -115,3 +115,32 @@ export interface AnalyticsData {
     end: string;
   };
 }
+
+// Channel attribution types
+export type ChannelKey =
+  | 'instagram'
+  | 'facebook'
+  | 'tiktok'
+  | 'google_paid'
+  | 'google_organic'
+  | 'email'
+  | 'direct'
+  | 'other_social'
+  | 'other_referral'
+  | 'unknown';
+
+export interface ChannelMetrics {
+  channel: ChannelKey;
+  orders: number;
+  revenue: number;
+  averageOrderValue: number;
+  newCustomers: number;
+  returningCustomers: number;
+  shareOfRevenue: number; // Percentage (0-100)
+}
+
+// Extended analytics data with channel attribution
+// This extends the base AnalyticsData for backward compatibility
+export interface ExtendedAnalyticsData extends AnalyticsData {
+  channels: ChannelMetrics[];
+}
