@@ -5,10 +5,23 @@ import { MetricsCard } from './metrics-card';
 import { SalesChart } from './sales-chart';
 import { ProductsTable } from './products-table';
 import { ChannelTable } from './channel-table';
+import { CompetitiveBenchmarkDashboard } from './competitive-benchmark-dashboard';
+import { CEOReportDashboard } from './ceo-report-dashboard';
+import { AIRecommendationsDashboard } from './ai-recommendations-dashboard';
+import { PredictiveAnalyticsDashboard } from './predictive-analytics-dashboard';
+import { ABTestingDashboard } from './ab-testing-dashboard';
+import { ProductSEOExporter } from '../tools/product-seo-exporter';
+import { YarnSEODashboard } from './yarn-seo-dashboard';
+import { SEOHealthDashboard } from './seo-health-dashboard';
+import { KeywordOpportunityDashboard } from './keyword-opportunity-dashboard';
+import { ProductPageSEODashboard } from './product-page-seo-dashboard';
+import { SEOProgressDashboard } from './seo-progress-dashboard';
 import { ShopifySetup } from '../setup/shopify-setup';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   DollarSign, 
   ShoppingCart, 
@@ -17,11 +30,15 @@ import {
   RefreshCw,
   Calendar,
   TrendingUp,
+  FlaskConical,
+  Search,
+  Info,
   Instagram,
   Share2,
   BarChart3,
   Target,
-  Sparkles
+  Sparkles,
+  Trophy
 } from 'lucide-react';
 
 export function AnalyticsDashboard() {
@@ -154,9 +171,41 @@ export function AnalyticsDashboard() {
             </div>
           </div>
         ) : analyticsData ? (
-          <div className="space-y-8">
-            {/* Hero Section */}
-            <div className="text-center py-8">
+          <Tabs defaultValue="overview" className="space-y-4">
+            <TabsList className="grid w-full grid-cols-4 md:grid-cols-7">
+              <TabsTrigger value="overview">
+                <BarChart3 className="h-4 w-4 mr-2" />
+                Overview
+              </TabsTrigger>
+              <TabsTrigger value="benchmarks">
+                <Trophy className="h-4 w-4 mr-2" />
+                Competitive
+              </TabsTrigger>
+              <TabsTrigger value="ceo-report">
+                <Target className="h-4 w-4 mr-2" />
+                CEO Report
+              </TabsTrigger>
+              <TabsTrigger value="ai-recommendations">
+                <Sparkles className="h-4 w-4 mr-2" />
+                AI Insights
+              </TabsTrigger>
+              <TabsTrigger value="predictive">
+                <TrendingUp className="h-4 w-4 mr-2" />
+                Predictive
+              </TabsTrigger>
+              <TabsTrigger value="ab-testing">
+                <FlaskConical className="h-4 w-4 mr-2" />
+                A/B Tests
+              </TabsTrigger>
+              <TabsTrigger value="seo-tools">
+                <Search className="h-4 w-4 mr-2" />
+                SEO Tools
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="overview" className="space-y-8">
+              {/* Hero Section */}
+              <div className="text-center py-8">
               <h2 className="text-4xl font-bold text-slate-800 mb-3 flex items-center justify-center gap-3">
                 <Sparkles className="h-8 w-8 text-yellow-500" />
                 Store Performance Overview
@@ -407,7 +456,101 @@ export function AnalyticsDashboard() {
                 />
               </CardContent>
             </Card>
-          </div>
+          </TabsContent>
+
+          <TabsContent value="benchmarks" className="space-y-4">
+            <CompetitiveBenchmarkDashboard 
+              storeMetrics={{
+                conversionRate: (analyticsData.sales.totalOrders / 1000) * 100, // Simplified conversion rate
+                averageOrderValue: analyticsData.sales.averageOrderValue,
+                bounceRate: 45, // Placeholder - would come from analytics
+                pageLoadTime: 2.5, // Placeholder
+                returnCustomerRate: analyticsData.customers.returningCustomers 
+                  ? (analyticsData.customers.returningCustomers / analyticsData.customers.totalCustomers) * 100
+                  : 20,
+                emailOpenRate: 22, // Placeholder
+                socialEngagementRate: 1.5, // Placeholder
+                cartAbandonmentRate: 68 // Placeholder
+              }}
+            />
+          </TabsContent>
+
+          <TabsContent value="ceo-report" className="space-y-4">
+            <CEOReportDashboard />
+          </TabsContent>
+
+          <TabsContent value="ai-recommendations" className="space-y-4">
+            <AIRecommendationsDashboard />
+          </TabsContent>
+          
+          <TabsContent value="predictive" className="space-y-4">
+            <PredictiveAnalyticsDashboard />
+          </TabsContent>
+          
+          <TabsContent value="ab-testing" className="space-y-4">
+            <ABTestingDashboard />
+          </TabsContent>
+          
+          <TabsContent value="seo-tools" className="space-y-4">
+            <Tabs defaultValue="seo-health" className="space-y-4">
+              <TabsList className="grid w-full grid-cols-6">
+                <TabsTrigger value="seo-health" className="text-xs">
+                  🚦 Health
+                </TabsTrigger>
+                <TabsTrigger value="keywords" className="text-xs">
+                  🔍 Keywords
+                </TabsTrigger>
+                <TabsTrigger value="product-pages" className="text-xs">
+                  📄 Products
+                </TabsTrigger>
+                <TabsTrigger value="progress" className="text-xs">
+                  📈 Progress
+                </TabsTrigger>
+                <TabsTrigger value="yarn-optimizer" className="text-xs">
+                  🧶 Yarn Tools
+                </TabsTrigger>
+                <TabsTrigger value="product-analyzer" className="text-xs">
+                  📊 Analysis
+                </TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="seo-health">
+                <SEOHealthDashboard />
+              </TabsContent>
+              
+              <TabsContent value="keywords">
+                <KeywordOpportunityDashboard />
+              </TabsContent>
+              
+              <TabsContent value="product-pages">
+                <ProductPageSEODashboard />
+              </TabsContent>
+              
+              <TabsContent value="progress">
+                <SEOProgressDashboard currentSEOScore={analyticsData} />
+              </TabsContent>
+              
+              <TabsContent value="yarn-optimizer">
+                <YarnSEODashboard />
+              </TabsContent>
+              
+              <TabsContent value="product-analyzer">
+                <div className="space-y-6">
+                  <div className="text-center py-8">
+                    <h2 className="text-3xl font-bold text-slate-800 mb-3">
+                      Product SEO Analysis
+                    </h2>
+                    <p className="text-lg text-slate-600 max-w-2xl mx-auto">
+                      Analyze your product catalog to identify SEO opportunities and export detailed reports
+                    </p>
+                  </div>
+                  
+                  <ProductSEOExporter />
+                </div>
+              </TabsContent>
+            </Tabs>
+          </TabsContent>
+        </Tabs>
         ) : (
           <div className="text-center py-20">
             <div className="max-w-md mx-auto">

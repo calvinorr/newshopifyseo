@@ -182,3 +182,5 @@ Thumbs.db
 
 # Turbo
 .turbo
+
+/src/generated/prisma

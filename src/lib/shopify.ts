@@ -6,7 +6,7 @@ export const getShopifyApi = () => {
   return shopifyApi({
     apiKey: process.env.SHOPIFY_API_KEY || 'dummy-key',
     apiSecretKey: process.env.SHOPIFY_API_SECRET || 'dummy-secret',
-    scopes: ['read_orders', 'read_products', 'read_customers', 'read_analytics'],
+    scopes: ['read_orders', 'read_products', 'write_products', 'read_customers', 'read_analytics'],
     hostName: process.env.SHOPIFY_APP_URL || 'localhost:3000',
     apiVersion: ApiVersion.October23,
     isEmbeddedApp: false,
@@ -21,7 +21,7 @@ function createSession(shop: string, accessToken: string): Session {
     state: 'active',
     isOnline: false,
     accessToken,
-    scope: 'read_orders,read_products,read_customers,read_analytics',
+    scope: 'read_orders,read_products,write_products,read_customers,read_analytics',
   });
 }
 
