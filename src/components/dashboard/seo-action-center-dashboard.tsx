@@ -19,7 +19,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { ChangePreviewCard, ChangePreview } from '../tools/change-preview';
-import {  useStore } from '@/lib/store';
+import { useAnalyticsStore } from '@/lib/store';
 import {
   getChangeHistory,
   getRollbackableChanges,
@@ -28,7 +28,7 @@ import {
 } from '@/lib/change-management';
 
 export function SEOActionCenterDashboard() {
-  const { config } = useStore();
+  const { shopifyConfig: config } = useAnalyticsStore();
   const [previews, setPreviews] = useState<ChangePreview[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [approvedIds, setApprovedIds] = useState<Set<string>>(new Set());
