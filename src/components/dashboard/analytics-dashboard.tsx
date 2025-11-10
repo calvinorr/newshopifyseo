@@ -16,6 +16,7 @@ import { SEOHealthDashboard } from './seo-health-dashboard';
 import { KeywordOpportunityDashboard } from './keyword-opportunity-dashboard';
 import { ProductPageSEODashboard } from './product-page-seo-dashboard';
 import { SEOProgressDashboard } from './seo-progress-dashboard';
+import { SEOActionCenterDashboard } from './seo-action-center-dashboard';
 import { ShopifySetup } from '../setup/shopify-setup';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -492,8 +493,11 @@ export function AnalyticsDashboard() {
           </TabsContent>
           
           <TabsContent value="seo-tools" className="space-y-4">
-            <Tabs defaultValue="seo-health" className="space-y-4">
-              <TabsList className="grid w-full grid-cols-6">
+            <Tabs defaultValue="action-center" className="space-y-4">
+              <TabsList className="grid w-full grid-cols-7">
+                <TabsTrigger value="action-center" className="text-xs">
+                  ⚡ Action Center
+                </TabsTrigger>
                 <TabsTrigger value="seo-health" className="text-xs">
                   🚦 Health
                 </TabsTrigger>
@@ -513,7 +517,11 @@ export function AnalyticsDashboard() {
                   📊 Analysis
                 </TabsTrigger>
               </TabsList>
-              
+
+              <TabsContent value="action-center">
+                <SEOActionCenterDashboard />
+              </TabsContent>
+
               <TabsContent value="seo-health">
                 <SEOHealthDashboard />
               </TabsContent>
