@@ -14,7 +14,7 @@ export interface Product {
   body_html?: string;
   product_type?: string;
   vendor?: string;
-  tags?: string[];
+  tags?: string; // Shopify returns tags as comma-separated string
   variants?: Array<{
     price: string;
     available: boolean;
@@ -43,10 +43,11 @@ function extractKeywords(product: Product): string[] {
 
   keywords.push(...titleWords.slice(0, 3));
 
-  // Extract from tags
-  if (product.tags) {
+  // Extract from tags (Shopify tags are comma-separated string)
+  if (product.tags && product.tags.length > 0) {
     const tagKeywords = product.tags
-      .map(tag => tag.toLowerCase())
+      .split(',')
+      .map(tag => tag.trim().toLowerCase())
       .filter(tag => tag.length > 3)
       .slice(0, 2);
 
