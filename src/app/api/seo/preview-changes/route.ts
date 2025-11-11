@@ -106,14 +106,11 @@ export async function POST(request: NextRequest) {
 
     // Generate previews based on change type
     for (const product of productsData) {
-      // Fetch full product data including metafields for backup
-      const fullProduct = await fetchProductForBackup(product.id.toString(), shop, accessToken);
-
-      if (!fullProduct) continue;
-
       // Meta Description Preview
       if (changeType === 'meta_description' || changeType === 'all') {
-        const existingMeta = fullProduct.metaDescription || '';
+        // For preview, we don't need metafields - just check if there's a meta description
+        // Most products won't have metafield-based meta descriptions anyway
+        const existingMeta = product.metafields_global_description_tag || '';
 
         if (needsMetaDescription(product, existingMeta)) {
           const generated = generateMetaDescription(product);
