@@ -239,7 +239,14 @@ export function SEOActionCenterDashboard() {
               </Badge>
             )}
           </TabsTrigger>
-          <TabsTrigger value="title">Product Titles (Coming Soon)</TabsTrigger>
+          <TabsTrigger value="title">
+            Product Titles
+            {summary && summary.highImpact + summary.mediumImpact > 0 && (
+              <Badge variant="destructive" className="ml-2">
+                {summary.highImpact + summary.mediumImpact}
+              </Badge>
+            )}
+          </TabsTrigger>
           <TabsTrigger value="history">Change History</TabsTrigger>
         </TabsList>
 
@@ -416,17 +423,177 @@ export function SEOActionCenterDashboard() {
           )}
         </TabsContent>
 
-        {/* Title Tab (Coming Soon) */}
-        <TabsContent value="title">
-          <Card>
-            <CardContent className="flex flex-col items-center justify-center py-12">
-              <Clock className="w-16 h-16 text-gray-400 mb-4" />
-              <h3 className="text-xl font-semibold mb-2">Coming Soon</h3>
-              <p className="text-muted-foreground text-center">
-                Product title optimization will be available in the next update
-              </p>
-            </CardContent>
-          </Card>
+        {/* Title Tab */}
+        <TabsContent value="title" className="space-y-6">
+          {isLoadingPreviews ? (
+            <Card>
+              <CardContent className="flex items-center justify-center py-12">
+                <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+                <span className="ml-3 text-lg">Loading title optimization opportunities...</span>
+              </CardContent>
+            </Card>
+          ) : showResults ? (
+            <ResultsView
+              results={results}
+              changeId={appliedChangeId}
+              onRollback={handleRollback}
+              onClose={() => {
+                setShowResults(false);
+                loadPreviews('title');
+              }}
+            />
+          ) : previews.length === 0 ? (
+            <Card>
+              <CardContent className="flex flex-col items-center justify-center py-12">
+                <CheckCircle2 className="w-16 h-16 text-green-500 mb-4" />
+                <h3 className="text-xl font-semibold mb-2">All Caught Up!</h3>
+                <p className="text-muted-foreground text-center">
+                  All your product titles are optimized. Great job!
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
+            <>
+              {/* Summary Card */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Title Optimization Opportunities</CardTitle>
+                  <CardDescription>
+                    {previews.length} products can be improved
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-3 gap-4">
+                    <div className="p-4 bg-green-50 rounded-lg border border-green-200">
+                      <div className="text-2xl font-bold text-green-700">{summary?.highImpact || 0}</div>
+                      <div className="text-sm text-green-600">High Impact</div>
+                    </div>
+                    <div className="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                      <div className="text-2xl font-bold text-yellow-700">{summary?.mediumImpact || 0}</div>
+                      <div className="text-sm text-yellow-600">Medium Impact</div>
+                    </div>
+                    <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                      <div className="text-2xl font-bold text-blue-700">{summary?.lowImpact || 0}</div>
+                      <div className="text-sm text-blue-600">Low Impact</div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Progress Card */}
+              {!isApplying && (
+                <Card>
+                  <CardContent className="pt-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="space-y-1">
+                        <p className="text-sm font-medium">Review Progress</p>
+                        <div className="flex gap-4 text-sm text-muted-foreground">
+                          <span className="text-green-600 font-medium">✓ {approvedCount} Approved</span>
+                          <span>⊘ {skippedCount} Skipped</span>
+                          <span>{remainingCount} Pending</span>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-2xl font-bold">{currentIndex + 1} / {previews.length}</div>
+                      </div>
+                    </div>
+                    <Progress value={((approvedCount + skippedCount) / previews.length) * 100} />
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Current Preview */}
+              {currentPreview && !isApplying && (
+                <div>
+                  <ChangePreviewCard
+                    preview={currentPreview}
+                    onApprove={handleApprove}
+                    onSkip={handleSkip}
+                    approved={approvedIds.has(currentPreview.productId)}
+                    skipped={skippedIds.has(currentPreview.productId)}
+                  />
+
+                  {/* Navigation */}
+                  <div className="flex items-center justify-between mt-4">
+                    <Button
+                      variant="outline"
+                      onClick={handlePrevious}
+                      disabled={currentIndex === 0}
+                    >
+                      <ChevronLeft className="w-4 h-4 mr-2" />
+                      Previous
+                    </Button>
+
+                    <Button
+                      variant="outline"
+                      onClick={handleApproveAll}
+                    >
+                      <Zap className="w-4 h-4 mr-2" />
+                      Approve All Remaining ({remainingCount})
+                    </Button>
+
+                    <Button
+                      variant="outline"
+                      onClick={handleNext}
+                      disabled={currentIndex === previews.length - 1}
+                    >
+                      Next
+                      <ChevronRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  </div>
+
+                  {/* Apply Button */}
+                  {approvedCount > 0 && (
+                    <div className="mt-6">
+                      <Card className="bg-blue-50 border-blue-200">
+                        <CardContent className="pt-6">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <h3 className="text-lg font-semibold text-blue-900">
+                                Ready to Apply Changes
+                              </h3>
+                              <p className="text-sm text-blue-700 mt-1">
+                                {approvedCount} product title{approvedCount !== 1 ? 's' : ''} will be updated. You can undo within 24 hours.
+                              </p>
+                            </div>
+                            <Button
+                              size="lg"
+                              onClick={handleApplyChanges}
+                              className="bg-blue-600 hover:bg-blue-700"
+                            >
+                              <Zap className="w-5 h-5 mr-2" />
+                              Apply {approvedCount} Change{approvedCount !== 1 ? 's' : ''}
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Applying Progress */}
+              {isApplying && (
+                <Card>
+                  <CardContent className="py-12">
+                    <div className="flex flex-col items-center justify-center">
+                      <Loader2 className="w-16 h-16 animate-spin text-blue-600 mb-4" />
+                      <h3 className="text-xl font-semibold mb-2">Applying Changes...</h3>
+                      <p className="text-muted-foreground text-center mb-6">
+                        Updating {approvedCount} product title{approvedCount !== 1 ? 's' : ''} in your Shopify store
+                      </p>
+                      <div className="w-full max-w-md">
+                        <Progress value={applyProgress} className="h-2" />
+                        <p className="text-sm text-center mt-2 text-muted-foreground">
+                          {Math.round(applyProgress)}% complete
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+            </>
+          )}
         </TabsContent>
 
         {/* History Tab */}

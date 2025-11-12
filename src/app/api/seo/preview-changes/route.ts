@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchShopifyData } from '@/lib/shopify';
 import { generateMetaDescription, needsMetaDescription, scoreMetaDescription } from '@/lib/meta-description-generator';
+import { generateOptimizedTitle, needsTitleOptimization, scoreTitle } from '@/lib/title-optimizer';
 import { fetchProductForBackup } from '@/lib/shopify-write';
 
 export const runtime = 'nodejs';
@@ -149,10 +150,34 @@ export async function POST(request: NextRequest) {
         }
       }
 
-      // Title Preview (placeholder for now - will integrate with existing Product SEO Scorer)
+      // Title Preview
       if (changeType === 'title' || changeType === 'all') {
-        // TODO: Integrate with existing yarn-seo-optimizer.ts
-        // For now, skip title previews
+        if (needsTitleOptimization(product)) {
+          const optimized = generateOptimizedTitle(product);
+
+          previews.push({
+            productId: product.id.toString(),
+            productTitle: product.title,
+            changeType: 'title',
+            current: {
+              value: optimized.current,
+              score: optimized.currentScore,
+              issues: scoreTitle(optimized.current, product).issues,
+            },
+            proposed: {
+              value: optimized.proposed,
+              score: optimized.proposedScore,
+              improvements: optimized.improvements,
+            },
+            impact: calculateImpact(optimized.currentScore, optimized.proposedScore),
+            confidence: optimized.confidence,
+            characterCount: {
+              current: optimized.current.length,
+              proposed: optimized.proposed.length,
+              optimal: '30-60',
+            },
+          });
+        }
       }
     }
 
