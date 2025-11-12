@@ -153,7 +153,7 @@ export async function POST(request: NextRequest) {
       // Title Preview
       if (changeType === 'title' || changeType === 'all') {
         if (needsTitleOptimization(product)) {
-          const optimized = generateOptimizedTitle(product);
+          const optimized = await generateOptimizedTitle(product);
 
           previews.push({
             productId: product.id.toString(),

@@ -113,12 +113,12 @@ export function scoreTitle(title: string, product: Product): {
 /**
  * Generate an optimized title for a product
  */
-export function generateOptimizedTitle(product: Product): OptimizedTitle {
+export async function generateOptimizedTitle(product: Product): Promise<OptimizedTitle> {
   const scorer = new ProductSEOScorer();
   const currentTitle = product.title || '';
 
   // Use existing scorer to get optimal title
-  const analysis = scorer.analyzeProductPage(product);
+  const analysis = await scorer.analyzeProductPage(product);
   const proposedTitle = analysis.title.optimal;
 
   // Score both titles
@@ -165,8 +165,7 @@ export function generateOptimizedTitle(product: Product): OptimizedTitle {
 /**
  * Generate optimized titles for multiple products
  */
-export function generateBulkOptimizedTitles(products: Product[]): OptimizedTitle[] {
-  return products
-    .filter(product => needsTitleOptimization(product))
-    .map(product => generateOptimizedTitle(product));
+export async function generateBulkOptimizedTitles(products: Product[]): Promise<OptimizedTitle[]> {
+  const productsNeedingOptimization = products.filter(product => needsTitleOptimization(product));
+  return Promise.all(productsNeedingOptimization.map(product => generateOptimizedTitle(product)));
 }
