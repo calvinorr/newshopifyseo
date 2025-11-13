@@ -179,15 +179,15 @@ async function getProductMetrics(storeId: string, start: Date, end: Date) {
   }
 
   // Calculate conversion rates
-  const products = Array.from(productMap.values()).map(product => ({
+  const products = Array.from(productMap.values()).map((product: any) => ({
     ...product,
-    conversionRate: product.totalPageViews > 0 
+    conversionRate: product.totalPageViews > 0
       ? (product.totalPurchases / product.totalPageViews * 100).toFixed(2)
       : '0.00',
   }))
 
   return {
-    products: products.sort((a, b) => b.totalRevenue - a.totalRevenue),
+    products: products.sort((a: any, b: any) => b.totalRevenue - a.totalRevenue),
     totalProducts: products.length,
   }
 }
@@ -257,7 +257,7 @@ async function getChannelMetrics(storeId: string, start: Date, end: Date) {
     _sum: { totalPrice: true },
   })
 
-  const channels = channelData.map(channel => ({
+  const channels = channelData.map((channel: any) => ({
     source: channel.utmSource || 'direct',
     medium: channel.utmMedium || 'none',
     orders: channel._count.id,
@@ -265,7 +265,7 @@ async function getChannelMetrics(storeId: string, start: Date, end: Date) {
   }))
 
   return {
-    channels: channels.sort((a, b) => b.revenue - a.revenue),
+    channels: channels.sort((a: any, b: any) => b.revenue - a.revenue),
     totalChannels: channels.length,
   }
 }
