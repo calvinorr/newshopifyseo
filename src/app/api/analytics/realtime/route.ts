@@ -92,10 +92,10 @@ async function getRealTimeSales(storeId: string) {
     take: 10,
   })
 
-  const totalSales = recentOrders.reduce((sum, order) => sum + Number(order.totalPrice), 0)
-  
+  const totalSales = recentOrders.reduce((sum: number, order: any) => sum + Number(order.totalPrice), 0)
+
   return {
-    recentOrders: recentOrders.map(order => ({
+    recentOrders: recentOrders.map((order: any) => ({
       id: order.id,
       orderNumber: order.orderNumber,
       totalPrice: order.totalPrice,
@@ -129,7 +129,7 @@ async function getRealTimeEvents(storeId: string) {
   })
 
   // Group events by type
-  const eventCounts = recentEvents.reduce((acc, event) => {
+  const eventCounts = recentEvents.reduce((acc: Record<string, number>, event: any) => {
     acc[event.eventType] = (acc[event.eventType] || 0) + 1
     return acc
   }, {} as Record<string, number>)
