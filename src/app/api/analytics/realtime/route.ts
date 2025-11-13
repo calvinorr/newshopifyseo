@@ -56,7 +56,7 @@ async function getRealTimeVisitors(storeId: string) {
   })
 
   // Group by traffic source
-  const sourceBreakdown = activeSessions.reduce((acc, session) => {
+  const sourceBreakdown = activeSessions.reduce((acc: Record<string, number>, session: any) => {
     const source = session.utmSource || 'direct'
     acc[source] = (acc[source] || 0) + 1
     return acc
