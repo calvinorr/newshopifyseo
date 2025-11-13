@@ -236,11 +236,11 @@ async function getCustomerMetrics(storeId: string, start: Date, end: Date) {
 
   return {
     newCustomers: newCustomers.length,
-    returningCustomers: new Set(returningCustomers.map(o => o.customerId)).size,
+    returningCustomers: new Set(returningCustomers.map((o: any) => o.customerId)).size,
     avgOrderValue,
     touchpoints: customerTouchpoints,
     topCustomers: newCustomers
-      .sort((a, b) => Number(b.totalSpent) - Number(a.totalSpent))
+      .sort((a: any, b: any) => Number(b.totalSpent) - Number(a.totalSpent))
       .slice(0, 10),
   }
 }
