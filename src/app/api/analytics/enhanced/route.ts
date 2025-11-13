@@ -231,7 +231,7 @@ async function getCustomerMetrics(storeId: string, start: Date, end: Date) {
   ])
 
   const avgOrderValue = newCustomers.length > 0
-    ? newCustomers.reduce((sum, customer) => sum + Number(customer.totalSpent), 0) / newCustomers.length
+    ? newCustomers.reduce((sum: number, customer) => sum + Number(customer.totalSpent), 0) / newCustomers.length
     : 0
 
   return {
