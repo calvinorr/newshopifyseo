@@ -79,7 +79,7 @@ export function SEOProgressDashboard({ currentSEOScore }: SEOProgressDashboardPr
     return `${sign}${change.toFixed(1)}`;
   };
 
-  if (!progressSummary30d || !detailedProgress) {
+  if (!progressSummary30d || !progressSummary7d || !detailedProgress) {
     return (
       <Alert>
         <Clock className="h-4 w-4" />

@@ -318,7 +318,7 @@ export class ProductSEOScorer {
 
   private generateOptimalTitle(product: any): string {
     const title = product.title || '';
-    const tags = (product.tags || '').split(',').map(tag => tag.trim());
+    const tags = (product.tags || '').split(',').map((tag: string) => tag.trim());
     
     // Extract yarn details
     const fiberType = this.extractFiberType(title, tags);

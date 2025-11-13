@@ -143,7 +143,7 @@ Hand-dyed with love using ${yarnData.dye || 'traditional natural dyes'}, this go
 🧶 YARN DETAILS
 • Fiber: ${yarnData.fiber || 'Natural blend'}
 • Weight: ${yarnData.weight || 'See specifications'}
-• Yardage: ${yardData.yardage || 'See details'}
+• Yardage: ${yarnData.yardage || 'See details'}
 • Weight: ${yarnData.grams || 'Standard'}
 
 ✨ PERFECT FOR
@@ -205,8 +205,8 @@ SEO BENEFIT: Targets "hand dyed yarn" (12K searches/month)`;
       'handmade-yarn'
     ].filter(Boolean);
     
-    return recommendedTags.filter(tag => 
-      !currentTags.some(current => current.includes(tag.split('-')[0]))
+    return recommendedTags.filter(tag =>
+      !currentTags.some((current: string) => current.includes(tag.split('-')[0]))
     );
   }
   

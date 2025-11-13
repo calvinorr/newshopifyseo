@@ -3,7 +3,7 @@
  * Provides intelligent, actionable recommendations based on business data
  */
 
-import { AnalyticsData, ChannelMetrics, ProductData } from './types';
+import { AnalyticsData, ExtendedAnalyticsData, ChannelMetrics } from './shopify';
 
 export interface AIRecommendation {
   id: string;
@@ -47,7 +47,7 @@ export class AIRecommendationEngine {
   /**
    * Generate comprehensive recommendations based on analytics data
    */
-  async generateRecommendations(data: AnalyticsData): Promise<RecommendationSet> {
+  async generateRecommendations(data: ExtendedAnalyticsData): Promise<RecommendationSet> {
     const recommendations: AIRecommendation[] = [];
 
     // Generate recommendations by category
@@ -79,22 +79,22 @@ export class AIRecommendationEngine {
     };
   }
 
-  private generateProductRecommendations(data: AnalyticsData): AIRecommendation[] {
+  private generateProductRecommendations(data: ExtendedAnalyticsData): AIRecommendation[] {
     const recommendations: AIRecommendation[] = [];
 
     // Analyze top products
     const topProducts = data.products.slice(0, 5);
     const totalRevenue = data.sales.totalRevenue;
-    const topProductRevenue = topProducts.reduce((sum, p) => sum + p.revenue, 0);
+    const topProductRevenue = topProducts.reduce((sum, p) => sum + p.totalRevenue, 0);
     const concentrationRatio = topProductRevenue / totalRevenue;
 
     // Hero product optimization
-    if (topProducts.length > 0 && topProducts[0].revenue > totalRevenue * 0.3) {
+    if (topProducts.length > 0 && topProducts[0].totalRevenue > totalRevenue * 0.3) {
       recommendations.push({
         id: 'prod-1',
         category: 'product',
         title: 'Optimize Your Hero Product',
-        description: `"${topProducts[0].name}" generates ${((topProducts[0].revenue / totalRevenue) * 100).toFixed(0)}% of revenue`,
+        description: `"${topProducts[0].title}" generates ${((topProducts[0].totalRevenue / totalRevenue) * 100).toFixed(0)}% of revenue`,
         reason: 'This product is critical to your success and deserves special attention',
         impact: {
           type: 'revenue',
@@ -115,7 +115,7 @@ export class AIRecommendationEngine {
           resources: ['Product photographer', 'Copywriter', 'Customer reviews']
         },
         priority: 1,
-        dataPoints: [`${topProducts[0].quantity} units sold`, `$${topProducts[0].revenue.toLocaleString()} revenue`],
+        dataPoints: [`${topProducts[0].totalSales} units sold`, `$${topProducts[0].totalRevenue.toLocaleString()} revenue`],
         relatedMetrics: ['conversion_rate', 'average_order_value']
       });
     }
@@ -153,7 +153,7 @@ export class AIRecommendationEngine {
     }
 
     // Slow-moving inventory
-    const slowMovers = data.products.filter(p => p.quantity < 5 && p.revenue < totalRevenue * 0.01);
+    const slowMovers = data.products.filter(p => p.totalSales < 5 && p.totalRevenue < totalRevenue * 0.01);
     if (slowMovers.length > 3) {
       recommendations.push({
         id: 'prod-3',
@@ -188,12 +188,12 @@ export class AIRecommendationEngine {
     return recommendations;
   }
 
-  private generateMarketingRecommendations(data: AnalyticsData): AIRecommendation[] {
+  private generateMarketingRecommendations(data: ExtendedAnalyticsData): AIRecommendation[] {
     const recommendations: AIRecommendation[] = [];
     const channels = data.channels || [];
 
     // Instagram optimization (if present but underperforming)
-    const instagramChannel = channels.find(c => c?.name === 'Instagram');
+    const instagramChannel = channels.find(c => c?.channel === 'instagram');
     const topChannel = channels.reduce((top, channel) => 
       (!top || (channel?.revenue || 0) > (top?.revenue || 0)) ? channel : top
     , null as ChannelMetrics | null);
@@ -204,7 +204,7 @@ export class AIRecommendationEngine {
         category: 'marketing',
         title: 'Boost Instagram Performance',
         description: 'Instagram is underperforming compared to your best channel',
-        reason: `Instagram generates only $${instagramChannel.revenue.toLocaleString()} vs ${topChannel.name} at $${topChannel.revenue.toLocaleString()}`,
+        reason: `Instagram generates only $${instagramChannel.revenue.toLocaleString()} vs ${topChannel.channel} at $${topChannel.revenue.toLocaleString()}`,
         impact: {
           type: 'traffic',
           expectedValue: '30-50% more Instagram traffic',
@@ -230,7 +230,7 @@ export class AIRecommendationEngine {
     }
 
     // Email marketing opportunity
-    if (!channels.find(c => c?.name?.toLowerCase()?.includes('email'))) {
+    if (!channels.find(c => c?.channel === 'email')) {
       recommendations.push({
         id: 'mkt-2',
         category: 'marketing',
@@ -297,11 +297,10 @@ export class AIRecommendationEngine {
     return recommendations;
   }
 
-  private generateSEORecommendations(data: AnalyticsData): AIRecommendation[] {
+  private generateSEORecommendations(data: ExtendedAnalyticsData): AIRecommendation[] {
     const recommendations: AIRecommendation[] = [];
     const channels = data.channels || [];
-    const organicChannel = channels.find(c => c?.name?.toLowerCase()?.includes('organic') || 
-                                              c?.name?.toLowerCase()?.includes('search'));
+    const organicChannel = channels.find(c => c?.channel === 'google_organic');
     const totalRevenue = data.sales.totalRevenue;
     
     // Low organic traffic
@@ -401,7 +400,7 @@ export class AIRecommendationEngine {
     return recommendations;
   }
 
-  private generatePricingRecommendations(data: AnalyticsData): AIRecommendation[] {
+  private generatePricingRecommendations(data: ExtendedAnalyticsData): AIRecommendation[] {
     const recommendations: AIRecommendation[] = [];
     const aov = data.sales.averageOrderValue;
 
@@ -439,12 +438,12 @@ export class AIRecommendationEngine {
 
     // Premium pricing opportunity
     const topProduct = data.products[0];
-    if (topProduct && topProduct.revenue > data.sales.totalRevenue * 0.2) {
+    if (topProduct && topProduct.totalRevenue > data.sales.totalRevenue * 0.2) {
       recommendations.push({
         id: 'price-2',
         category: 'pricing',
         title: 'Test Premium Pricing on Best Seller',
-        description: `"${topProduct.name}" might be underpriced`,
+        description: `"${topProduct.title}" might be underpriced`,
         reason: 'High-demand products often have pricing power you\'re not using',
         impact: {
           type: 'revenue',
@@ -465,7 +464,7 @@ export class AIRecommendationEngine {
           resources: ['Price testing tool', 'Analytics tracking']
         },
         priority: 11,
-        dataPoints: [`${topProduct.quantity} units sold`],
+        dataPoints: [`${topProduct.totalSales} units sold`],
         relatedMetrics: ['price_elasticity', 'conversion_rate']
       });
     }
@@ -473,7 +472,7 @@ export class AIRecommendationEngine {
     return recommendations;
   }
 
-  private generateCustomerRecommendations(data: AnalyticsData): AIRecommendation[] {
+  private generateCustomerRecommendations(data: ExtendedAnalyticsData): AIRecommendation[] {
     const recommendations: AIRecommendation[] = [];
 
     // New customer acquisition
@@ -541,7 +540,7 @@ export class AIRecommendationEngine {
     return recommendations;
   }
 
-  private generateOperationalRecommendations(data: AnalyticsData): AIRecommendation[] {
+  private generateOperationalRecommendations(data: ExtendedAnalyticsData): AIRecommendation[] {
     const recommendations: AIRecommendation[] = [];
 
     // Conversion rate optimization

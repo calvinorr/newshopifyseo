@@ -3,7 +3,7 @@
  * Provides weekly executive summaries with key insights and recommendations
  */
 
-import { AnalyticsData, ChannelMetrics } from './types';
+import { AnalyticsData, ExtendedAnalyticsData, ChannelMetrics } from './shopify';
 
 export interface CEOReport {
   generatedAt: Date;
@@ -67,8 +67,8 @@ export class CEOReportService {
    * Generate a comprehensive CEO report from analytics data
    */
   async generateReport(
-    currentData: AnalyticsData,
-    previousData?: AnalyticsData
+    currentData: ExtendedAnalyticsData,
+    previousData?: ExtendedAnalyticsData
   ): Promise<CEOReport> {
     const period = this.calculatePeriod();
     const metrics = this.calculateMetrics(currentData, previousData);
@@ -98,8 +98,8 @@ export class CEOReportService {
   }
 
   private calculateMetrics(
-    current: AnalyticsData,
-    previous?: AnalyticsData
+    current: ExtendedAnalyticsData,
+    previous?: ExtendedAnalyticsData
   ): CEOReport['metrics'] {
     const prevRevenue = previous?.sales.totalRevenue || current.sales.totalRevenue * 0.9;
     const prevOrders = previous?.sales.totalOrders || current.sales.totalOrders * 0.9;
@@ -140,7 +140,7 @@ export class CEOReportService {
         'conversion'
       ),
       topChannel: {
-        name: topChannel?.name || 'Direct',
+        name: topChannel?.channel || 'direct',
         revenue: topChannel?.revenue || 0,
         change: topChannel ? ((topChannel.revenue - (topChannel.revenue * 0.9)) / (topChannel.revenue * 0.9)) * 100 : 0
       }
@@ -182,15 +182,15 @@ export class CEOReportService {
 
   private findTopChannel(channels: ChannelMetrics[]): ChannelMetrics | undefined {
     return channels
-      .filter(c => c?.name && c?.revenue >= 0) // Filter out invalid channels
-      .reduce((top, channel) => 
+      .filter(c => c?.channel && c?.revenue >= 0) // Filter out invalid channels
+      .reduce((top, channel) =>
         (!top || channel.revenue > top.revenue) ? channel : top
       , undefined as ChannelMetrics | undefined);
   }
 
   private generateInsights(
     metrics: CEOReport['metrics'],
-    data: AnalyticsData
+    data: ExtendedAnalyticsData
   ): BusinessInsight[] {
     const insights: BusinessInsight[] = [];
 
@@ -258,7 +258,7 @@ export class CEOReportService {
     // Product insights
     const topProducts = data.products.slice(0, 3);
     if (topProducts.length > 0) {
-      const topProductRevenue = topProducts.reduce((sum, p) => sum + p.revenue, 0);
+      const topProductRevenue = topProducts.reduce((sum, p) => sum + p.totalRevenue, 0);
       const revenuePercent = (topProductRevenue / data.sales.totalRevenue) * 100;
       
       if (revenuePercent > 60) {
@@ -277,7 +277,7 @@ export class CEOReportService {
   private generateRecommendations(
     insights: BusinessInsight[],
     metrics: CEOReport['metrics'],
-    data: AnalyticsData
+    data: ExtendedAnalyticsData
   ): ActionableRecommendation[] {
     const recommendations: ActionableRecommendation[] = [];
 
@@ -334,8 +334,8 @@ export class CEOReportService {
     }
 
     // Channel optimization
-    if (metrics.topChannel.name !== 'Instagram' && data.channels?.find(c => c?.name === 'Instagram')) {
-      const instagramChannel = data.channels?.find(c => c?.name === 'Instagram');
+    if (metrics.topChannel.name !== 'instagram' && data.channels?.find(c => c?.channel === 'instagram')) {
+      const instagramChannel = data.channels?.find(c => c?.channel === 'instagram');
       if (instagramChannel && instagramChannel.revenue < metrics.topChannel.revenue * 0.5) {
         recommendations.push({
           priority: 4,
@@ -354,7 +354,7 @@ export class CEOReportService {
     }
 
     // SEO recommendation (since you mentioned not understanding SEO)
-    const organicChannel = data.channels?.find(c => c.name?.toLowerCase()?.includes('organic'));
+    const organicChannel = data.channels?.find(c => c.channel === 'google_organic');
     if (!organicChannel || organicChannel.revenue < data.sales.totalRevenue * 0.2) {
       recommendations.push({
         priority: 5,
