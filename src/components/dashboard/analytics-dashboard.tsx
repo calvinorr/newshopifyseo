@@ -23,11 +23,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { 
-  DollarSign, 
-  ShoppingCart, 
-  Users, 
-  Package, 
+import {
+  DollarSign,
+  ShoppingCart,
+  Users,
+  Package,
   RefreshCw,
   Calendar,
   TrendingUp,
@@ -39,7 +39,8 @@ import {
   BarChart3,
   Target,
   Sparkles,
-  Trophy
+  Trophy,
+  AlertTriangle
 } from 'lucide-react';
 
 export function AnalyticsDashboard() {
@@ -49,6 +50,7 @@ export function AnalyticsDashboard() {
     error,
     shopifyConfig,
     refreshData,
+    clearCredentials,
     dateRange,
     getChannelByName,
     getTopChannels
@@ -98,19 +100,55 @@ export function AnalyticsDashboard() {
   if (error) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 flex items-center justify-center p-4">
-        <Card className="max-w-md shadow-xl border-0 bg-white/80 backdrop-blur-sm">
+        <Card className="max-w-lg shadow-xl border-0 bg-white/80 backdrop-blur-sm">
           <CardHeader>
             <CardTitle className="text-red-600 flex items-center gap-2">
               <Package className="h-5 w-5" />
               Connection Error
             </CardTitle>
+            <CardDescription>
+              We couldn't connect to your Shopify store
+            </CardDescription>
           </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground mb-4">{error}</p>
-            <Button onClick={refreshData} variant="outline" className="w-full">
-              <RefreshCw className="h-4 w-4 mr-2" />
-              Try Again
-            </Button>
+          <CardContent className="space-y-4">
+            <Alert variant="destructive">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertTitle>Error Details</AlertTitle>
+              <AlertDescription className="text-sm mt-2">
+                {error}
+              </AlertDescription>
+            </Alert>
+
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <h4 className="font-medium text-blue-900 mb-2 flex items-center gap-2">
+                <Info className="h-4 w-4" />
+                Common Issues
+              </h4>
+              <ul className="text-sm text-blue-800 space-y-1 list-disc list-inside">
+                <li>Invalid or expired access token</li>
+                <li>Incorrect shop domain (must end with .myshopify.com)</li>
+                <li>Missing required permissions (read_orders, read_products, etc.)</li>
+                <li>Network or API connection issues</li>
+              </ul>
+            </div>
+
+            <div className="flex gap-2">
+              <Button onClick={refreshData} variant="outline" className="flex-1">
+                <RefreshCw className="h-4 w-4 mr-2" />
+                Try Again
+              </Button>
+              <Button
+                onClick={clearCredentials}
+                variant="destructive"
+                className="flex-1"
+              >
+                Clear Credentials
+              </Button>
+            </div>
+
+            <p className="text-xs text-center text-slate-500">
+              Clearing credentials will allow you to re-enter your Shopify connection details
+            </p>
           </CardContent>
         </Card>
       </div>

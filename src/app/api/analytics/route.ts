@@ -46,20 +46,83 @@ export async function POST(request: NextRequest) {
       accessToken
     );
     
-    // Fetch products data
-    const productsResponse = await fetchShopifyData(
-      'products.json?limit=250',
-      shop,
-      accessToken
-    );
-    
+    // Fetch ALL products with SEO metafields using GraphQL (more efficient than REST API)
+    const graphqlEndpoint = `https://${shop}/admin/api/2024-10/graphql.json`;
+
+    const productsQuery = `
+      query getProducts {
+        products(first: 250) {
+          edges {
+            node {
+              id
+              legacyResourceId
+              title
+              handle
+              descriptionHtml
+              tags
+              images(first: 10) {
+                edges {
+                  node {
+                    url
+                  }
+                }
+              }
+              variants(first: 1) {
+                edges {
+                  node {
+                    inventoryQuantity
+                  }
+                }
+              }
+              seo {
+                title
+                description
+              }
+            }
+          }
+        }
+      }
+    `;
+
+    const graphqlResponse = await fetch(graphqlEndpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Shopify-Access-Token': accessToken,
+      },
+      body: JSON.stringify({ query: productsQuery }),
+    });
+
+    if (!graphqlResponse.ok) {
+      throw new Error(`GraphQL API error (${graphqlResponse.status})`);
+    }
+
+    const graphqlData: any = await graphqlResponse.json();
+
+    if (graphqlData.errors) {
+      throw new Error(`GraphQL errors: ${JSON.stringify(graphqlData.errors)}`);
+    }
+
+    // Transform GraphQL response to match REST API format
+    const productsFromGraphQL = graphqlData.data.products.edges.map((edge: any) => ({
+      id: edge.node.legacyResourceId,
+      title: edge.node.title,
+      handle: edge.node.handle,
+      body_html: edge.node.descriptionHtml,
+      tags: edge.node.tags.join(', '),
+      images: edge.node.images.edges.map((img: any) => ({ src: img.node.url })),
+      variants: edge.node.variants.edges.map((v: any) => ({ inventory_quantity: v.node.inventoryQuantity })),
+      seo_title: edge.node.seo?.title || edge.node.title,
+      seo_description: edge.node.seo?.description || '',
+    }));
+
     // Fetch customers data
     const customersResponse = await fetchShopifyData(
       `customers.json?created_at_min=${startDate}&created_at_max=${endDate}&limit=250`,
       shop,
       accessToken
     );
-    
+
     // Process orders data
     const orders = ordersResponse.orders || [];
     const totalRevenue = orders.reduce((sum: number, order: Record<string, unknown>) =>
@@ -67,14 +130,14 @@ export async function POST(request: NextRequest) {
     );
     const totalOrders = orders.length;
     const averageOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0;
-    
-    // Process products data
-    const products = productsResponse.products || [];
-    const productMetrics = products.slice(0, 10).map((product: Record<string, unknown>) => {
+
+    // Process products data - Process ALL products
+    const products = productsFromGraphQL;
+    const productMetrics = products.map((product: Record<string, unknown>) => {
       const productOrders = orders.filter((order: Record<string, unknown>) =>
         (order.line_items as Record<string, unknown>[])?.some((item: Record<string, unknown>) => item.product_id === product.id)
       );
-      
+
       const productRevenue = productOrders.reduce((sum: number, order: Record<string, unknown>) => {
         const relevantItems = (order.line_items as Record<string, unknown>[])?.filter((item: Record<string, unknown>) =>
           item.product_id === product.id
@@ -83,7 +146,7 @@ export async function POST(request: NextRequest) {
           itemSum + parseFloat((item.price as string) || '0') * parseInt((item.quantity as string) || '0'), 0
         );
       }, 0);
-      
+
       const totalSales = productOrders.reduce((sum: number, order: Record<string, unknown>) => {
         const relevantItems = (order.line_items as Record<string, unknown>[])?.filter((item: Record<string, unknown>) =>
           item.product_id === product.id
@@ -92,10 +155,17 @@ export async function POST(request: NextRequest) {
           itemSum + parseInt((item.quantity as string) || '0'), 0
         );
       }, 0);
-      
+
       return {
         id: (product.id as number).toString(),
         title: product.title as string,
+        handle: product.handle as string,
+        body_html: product.body_html as string,
+        tags: product.tags as string,
+        images: product.images as any[],
+        variants: product.variants as any[],
+        seo_title: product.seo_title as string, // Already set from GraphQL
+        seo_description: product.seo_description as string, // Already set from GraphQL
         totalSales,
         totalRevenue: productRevenue,
         inventoryLevel: (product.variants as Record<string, unknown>[])?.[0]?.inventory_quantity as number || 0,

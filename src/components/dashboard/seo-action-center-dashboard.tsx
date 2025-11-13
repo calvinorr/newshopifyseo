@@ -60,7 +60,7 @@ export function SEOActionCenterDashboard() {
           shop: config.shop,
           accessToken: config.accessToken,
           changeType,
-          limit: 50,
+          limit: 250,
         }),
       });
 

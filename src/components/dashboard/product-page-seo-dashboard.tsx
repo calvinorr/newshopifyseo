@@ -46,10 +46,11 @@ export function ProductPageSEODashboard() {
 
   const analyzeProducts = async () => {
     if (!analyticsData?.products) return;
-    
+
     setLoading(true);
     try {
-      const results = await productSEOScorer.bulkAnalyzeProducts(analyticsData.products.slice(0, 20)); // Limit for performance
+      // Analyze ALL products - no arbitrary limits!
+      const results = await productSEOScorer.bulkAnalyzeProducts(analyticsData.products);
       setAnalyses(results);
     } catch (error) {
       console.error('Product SEO analysis failed:', error);

@@ -31,7 +31,8 @@ interface AnalyticsStore {
   setDateRange: (range: DateRange) => void;
   setSelectedMetrics: (metrics: string[]) => void;
   setShopifyConfig: (config: { shop: string; accessToken: string }) => void;
-  
+  clearCredentials: () => void;
+
   // Data fetching
   fetchAnalyticsData: () => Promise<void>;
   refreshData: () => Promise<void>;
@@ -63,7 +64,13 @@ export const useAnalyticsStore = create<AnalyticsStore>()(
   setDateRange: (range) => set({ dateRange: range }),
   setSelectedMetrics: (metrics) => set({ selectedMetrics: metrics }),
   setShopifyConfig: (config) => set({ shopifyConfig: config }),
-  
+  clearCredentials: () => set({
+    shopifyConfig: null,
+    analyticsData: null,
+    error: null,
+    isLoading: false
+  }),
+
   // Data fetching functions
   fetchAnalyticsData: async () => {
     const { shopifyConfig, dateRange } = get();
@@ -90,17 +97,26 @@ export const useAnalyticsStore = create<AnalyticsStore>()(
           },
         }),
       });
-      
+
       if (!response.ok) {
-        throw new Error('Failed to fetch analytics data');
+        const errorData = await response.json().catch(() => ({}));
+        const errorMessage = errorData.error || `API Error (${response.status})`;
+
+        // Check for authentication/permission errors
+        if (response.status === 401 || response.status === 403) {
+          throw new Error(`Authentication failed: ${errorMessage}. Please check your access token and permissions.`);
+        }
+
+        throw new Error(errorMessage);
       }
-      
+
       const data = await response.json();
       set({ analyticsData: data, isLoading: false });
     } catch (error) {
-      set({ 
-        error: error instanceof Error ? error.message : 'Unknown error occurred',
-        isLoading: false 
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      set({
+        error: errorMessage,
+        isLoading: false
       });
     }
   },

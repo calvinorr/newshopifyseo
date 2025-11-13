@@ -89,6 +89,15 @@ export interface SalesMetrics {
 export interface ProductMetrics {
   id: string;
   title: string;
+  handle: string;
+  body_html?: string;
+  tags?: string;
+  images?: any[];
+  variants?: any[];
+  metafields?: any[];
+  // SEO metadata extracted from metafields
+  seo_title?: string;
+  seo_description?: string;
   totalSales: number;
   totalRevenue: number;
   inventoryLevel: number;

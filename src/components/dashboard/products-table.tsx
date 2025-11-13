@@ -43,10 +43,10 @@ export function ProductsTable({ products, title = "Top Products" }: ProductsTabl
             </TableRow>
           </TableHeader>
           <TableBody>
-            {sortedProducts.slice(0, 10).map((product) => {
+            {sortedProducts.map((product, index) => {
               const inventoryStatus = getInventoryStatus(product.inventoryLevel);
               return (
-                <TableRow key={product.id}>
+                <TableRow key={`${product.id}-${index}`}>
                   <TableCell className="font-medium">
                     <div className="max-w-[200px] truncate" title={product.title}>
                       {product.title}

@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
   try {
     const body: PreviewRequest = await request.json();
 
-    const { shop, accessToken, changeType, productIds, limit = 50 } = body;
+    const { shop, accessToken, changeType, productIds, limit = 250 } = body;
 
     if (!shop || !accessToken) {
       return NextResponse.json(
@@ -80,27 +80,139 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Fetch products from Shopify
-    let productsData;
+    // Fetch products from Shopify using GraphQL to get SEO metadata
+    const graphqlEndpoint = `https://${shop}/admin/api/2024-10/graphql.json`;
 
+    let productsQuery;
     if (productIds && productIds.length > 0) {
-      // Fetch specific products
-      const productPromises = productIds.map((id: any) =>
-        fetchShopifyData(`products/${id}.json`, shop, accessToken)
-      );
-
-      const results = await Promise.allSettled(productPromises);
-      productsData = results
-        .filter((result): result is PromiseFulfilledResult<any> => result.status === 'fulfilled')
-        .map((result: any) => result.value.product);
+      // Fetch specific products by ID
+      const ids = productIds.map(id => `gid://shopify/Product/${id}`).join('", "');
+      productsQuery = `
+        query getProducts {
+          nodes(ids: ["${ids}"]) {
+            ... on Product {
+              id
+              legacyResourceId
+              title
+              handle
+              descriptionHtml
+              tags
+              seo {
+                title
+                description
+              }
+            }
+          }
+        }
+      `;
     } else {
       // Fetch all products (limited)
-      const response = await fetchShopifyData(
-        `products.json?limit=${Math.min(limit, 250)}`,
-        shop,
-        accessToken
-      );
-      productsData = response.products;
+      productsQuery = `
+        query getProducts {
+          products(first: ${Math.min(limit, 250)}) {
+            edges {
+              node {
+                id
+                legacyResourceId
+                title
+                handle
+                descriptionHtml
+                tags
+                seo {
+                  title
+                  description
+                }
+                metafields(first: 10, namespace: "global") {
+                  edges {
+                    node {
+                      key
+                      value
+                      namespace
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      `;
+    }
+
+    const graphqlResponse = await fetch(graphqlEndpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Shopify-Access-Token': accessToken,
+      },
+      body: JSON.stringify({ query: productsQuery }),
+    });
+
+    if (!graphqlResponse.ok) {
+      throw new Error(`GraphQL API error (${graphqlResponse.status})`);
+    }
+
+    const graphqlData: any = await graphqlResponse.json();
+
+    if (graphqlData.errors) {
+      throw new Error(`GraphQL errors: ${JSON.stringify(graphqlData.errors)}`);
+    }
+
+    // Debug: Log the ENTIRE first product to see all available fields
+    if (graphqlData.data.products?.edges?.[0]) {
+      const firstProduct = graphqlData.data.products.edges[0].node;
+      console.log('=== FULL PRODUCT DATA ===');
+      console.log(JSON.stringify(firstProduct, null, 2));
+      console.log('=== END PRODUCT DATA ===');
+    }
+
+    // Transform GraphQL response to expected format
+    const productsData = productIds && productIds.length > 0
+      ? graphqlData.data.nodes.map((node: any) => ({
+          id: node.legacyResourceId,
+          title: node.title,
+          handle: node.handle,
+          body_html: node.descriptionHtml,
+          tags: node.tags.join(', '),
+          seo_title: node.seo?.title || node.title,
+          seo_description: node.seo?.description || '',
+        }))
+      : graphqlData.data.products.edges.map((edge: any) => {
+          // Try to extract SEO from metafields if seo object is null
+          let seoTitle = edge.node.seo?.title || '';
+          let seoDescription = edge.node.seo?.description || '';
+
+          // Check metafields for SEO data
+          if (edge.node.metafields?.edges) {
+            for (const metafieldEdge of edge.node.metafields.edges) {
+              const metafield = metafieldEdge.node;
+              if (metafield.namespace === 'global' && metafield.key === 'title_tag') {
+                seoTitle = metafield.value;
+              }
+              if (metafield.namespace === 'global' && metafield.key === 'description_tag') {
+                seoDescription = metafield.value;
+              }
+            }
+          }
+
+          return {
+            id: edge.node.legacyResourceId,
+            title: edge.node.title,
+            handle: edge.node.handle,
+            body_html: edge.node.descriptionHtml,
+            tags: edge.node.tags.join(', '),
+            seo_title: seoTitle || edge.node.title,
+            seo_description: seoDescription,
+          };
+        });
+
+    // Log first product for debugging
+    if (productsData.length > 0) {
+      console.log('Sample product SEO data:', {
+        title: productsData[0].title,
+        seo_title: productsData[0].seo_title,
+        seo_description: productsData[0].seo_description,
+        has_seo_description: !!productsData[0].seo_description,
+      });
     }
 
     const previews: ChangePreview[] = [];
@@ -109,9 +221,8 @@ export async function POST(request: NextRequest) {
     for (const product of productsData) {
       // Meta Description Preview
       if (changeType === 'meta_description' || changeType === 'all') {
-        // For preview, we don't need metafields - just check if there's a meta description
-        // Most products won't have metafield-based meta descriptions anyway
-        const existingMeta = product.metafields_global_description_tag || '';
+        // Use actual SEO description from GraphQL
+        const existingMeta = product.seo_description || '';
 
         if (needsMetaDescription(product, existingMeta)) {
           const generated = generateMetaDescription(product);

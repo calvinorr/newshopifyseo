@@ -84,7 +84,8 @@ export class ProductSEOScorer {
   }
 
   private analyzeTitle(product: any): PageSEOAnalysis['title'] {
-    const current = product.title || '';
+    // Use actual SEO title from Shopify metafields
+    const current = product.seo_title || product.title || '';
     const issues: string[] = [];
     let score = 100;
 
@@ -128,12 +129,18 @@ export class ProductSEOScorer {
   }
 
   private analyzeMetaDescription(product: any): PageSEOAnalysis['metaDescription'] {
-    // Extract from product description or generate
-    const bodyHtml = product.body_html || '';
-    const plainText = this.stripHtml(bodyHtml);
-    const current = plainText.substring(0, 160) || '';
+    // Use actual SEO description from Shopify metafields
+    const current = product.seo_description || '';
     const issues: string[] = [];
     let score = 100;
+
+    // If no SEO description is set, that's a critical issue
+    if (!current || current.length === 0) {
+      issues.push('No meta description set - this is critical for SEO!');
+      score = 0;
+      const optimal = this.generateOptimalDescription(product);
+      return { current: '', optimal, issues, score };
+    }
 
     if (current.length < 120) {
       issues.push('Description too short - aim for 150-160 characters');
@@ -415,7 +422,10 @@ export class ProductSEOScorer {
   }
 
   private getProductUrl(product: any): string {
-    return `https://shopify-store.myshopify.com/products/${product.handle || 'product'}`;
+    // Use actual product handle from Shopify
+    const handle = product.handle || 'unknown';
+    // Extract shop domain from product if available, or use placeholder
+    return `https://herbariumdyeworks.com/products/${handle}`;
   }
 
   getOptimizationTemplates(): OptimizationTemplate[] {
