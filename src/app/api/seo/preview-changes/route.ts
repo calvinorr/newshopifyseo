@@ -85,14 +85,14 @@ export async function POST(request: NextRequest) {
 
     if (productIds && productIds.length > 0) {
       // Fetch specific products
-      const productPromises = productIds.map(id =>
+      const productPromises = productIds.map((id: any) =>
         fetchShopifyData(`products/${id}.json`, shop, accessToken)
       );
 
       const results = await Promise.allSettled(productPromises);
       productsData = results
         .filter((result): result is PromiseFulfilledResult<any> => result.status === 'fulfilled')
-        .map(result => result.value.product);
+        .map((result: any) => result.value.product);
     } else {
       // Fetch all products (limited)
       const response = await fetchShopifyData(
@@ -182,9 +182,9 @@ export async function POST(request: NextRequest) {
     }
 
     // Calculate summary statistics
-    const highImpact = previews.filter(p => p.impact === 'high').length;
-    const mediumImpact = previews.filter(p => p.impact === 'medium').length;
-    const lowImpact = previews.filter(p => p.impact === 'low').length;
+    const highImpact = previews.filter((p: any) => p.impact === 'high').length;
+    const mediumImpact = previews.filter((p: any) => p.impact === 'medium').length;
+    const lowImpact = previews.filter((p: any) => p.impact === 'low').length;
 
     // Estimate time: ~30 seconds per product (review + apply)
     const estimatedTimeMinutes = Math.ceil((previews.length * 0.5) / 60) || 1;

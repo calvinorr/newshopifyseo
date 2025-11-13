@@ -221,17 +221,17 @@ function getSessionsForStep(sessions: any[], stepDef: any, orders: any[]) {
   if (stepDef.id === 'landing') {
     // All sessions are entrants for landing page
     entrants = sessions.length;
-    completions = sessions.filter(s => s.events.has('page_view')).length;
+    completions = sessions.filter((s: any) => s.events.has('page_view')).length;
   } else if (stepDef.id === 'product') {
-    completions = sessions.filter(s => s.events.has('product_view') || s.events.has('page_view')).length;
+    completions = sessions.filter((s: any) => s.events.has('product_view') || s.events.has('page_view')).length;
   } else if (stepDef.id === 'cart') {
-    completions = sessions.filter(s => s.events.has('add_to_cart')).length;
+    completions = sessions.filter((s: any) => s.events.has('add_to_cart')).length;
   } else if (stepDef.id === 'checkout') {
-    completions = sessions.filter(s => s.events.has('checkout_started')).length;
+    completions = sessions.filter((s: any) => s.events.has('checkout_started')).length;
   } else if (stepDef.id === 'purchase') {
     // Count sessions that resulted in orders
-    const orderSessions = new Set(orders.map(o => `session_${o.customerId || 'anon'}`));
-    completions = sessions.filter(s => orderSessions.has(s.sessionId) || s.events.has('purchase')).length;
+    const orderSessions = new Set(orders.map((o: any) => `session_${o.customerId || 'anon'}`));
+    completions = sessions.filter((s: any) => orderSessions.has(s.sessionId) || s.events.has('purchase')).length;
   }
 
   const avgTimeOnStep = completions > 0 ? totalTimeOnStep / completions : 0;
@@ -271,7 +271,7 @@ function identifyBottlenecks(steps: FunnelStep[], funnelData: any): FunnelBottle
     }
   }
 
-  return bottlenecks.sort((a, b) => b.impactScore - a.impactScore);
+  return bottlenecks.sort((a: any, b: any) => b.impactScore - a.impactScore);
 }
 
 function getSeverity(dropoffRate: number, conversionRate: number, traffic: number): 'low' | 'medium' | 'high' | 'critical' {
@@ -340,7 +340,7 @@ function calculateImpactScore(step: FunnelStep, allSteps: FunnelStep[]): number 
   // Calculate potential revenue impact based on traffic and conversion improvement potential
   const trafficWeight = step.entrants / 1000;
   const improvementPotential = step.dropoffRate * 0.5; // Assume 50% improvement possible
-  const downstreamImpact = allSteps.slice(step.order).reduce((sum, s) => sum + s.entrants, 0) / 1000;
+  const downstreamImpact = allSteps.slice(step.order).reduce((sum: any, s: any) => sum + s.entrants, 0) / 1000;
   
   return Math.round((trafficWeight + improvementPotential + downstreamImpact) * 100);
 }
@@ -349,7 +349,7 @@ function generateBottleneckRecommendations(step: FunnelStep, causes: BottleneckC
   const recommendations = new Set<string>();
   
   // Add cause-specific recommendations
-  causes.forEach(cause => {
+  causes.forEach((cause: any) => {
     recommendations.add(cause.recommendation);
   });
   

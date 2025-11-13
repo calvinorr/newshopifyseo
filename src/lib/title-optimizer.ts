@@ -166,6 +166,6 @@ export async function generateOptimizedTitle(product: Product): Promise<Optimize
  * Generate optimized titles for multiple products
  */
 export async function generateBulkOptimizedTitles(products: Product[]): Promise<OptimizedTitle[]> {
-  const productsNeedingOptimization = products.filter(product => needsTitleOptimization(product));
-  return Promise.all(productsNeedingOptimization.map(product => generateOptimizedTitle(product)));
+  const productsNeedingOptimization = products.filter((product: any) => needsTitleOptimization(product));
+  return Promise.all(productsNeedingOptimization.map((product: any) => generateOptimizedTitle(product)));
 }

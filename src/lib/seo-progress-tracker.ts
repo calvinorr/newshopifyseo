@@ -44,7 +44,7 @@ export class SEOProgressTracker {
     const history = this.getProgressHistory();
     
     // Remove any snapshot from the same date
-    const filteredHistory = history.filter(s => s.date !== snapshot.date);
+    const filteredHistory = history.filter((s: any) => s.date !== snapshot.date);
     
     // Add new snapshot
     filteredHistory.push(snapshot);
@@ -54,8 +54,8 @@ export class SEOProgressTracker {
     ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
     
     const recentHistory = filteredHistory
-      .filter(s => new Date(s.date) >= ninetyDaysAgo)
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+      .filter((s: any) => new Date(s.date) >= ninetyDaysAgo)
+      .sort((a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime());
     
     localStorage.setItem(this.storageKey, JSON.stringify(recentHistory));
   }
@@ -108,7 +108,7 @@ export class SEOProgressTracker {
     const daysToSubtract = timeframe === '7d' ? 7 : timeframe === '30d' ? 30 : 90;
     cutoffDate.setDate(cutoffDate.getDate() - daysToSubtract);
 
-    const relevantHistory = history.filter(s => new Date(s.date) >= cutoffDate);
+    const relevantHistory = history.filter((s: any) => new Date(s.date) >= cutoffDate);
     if (relevantHistory.length < 2) {
       return {
         timeframe,
@@ -149,7 +149,7 @@ export class SEOProgressTracker {
   } {
     const history = this.getProgressHistory();
     
-    const chartData = history.map(snapshot => ({
+    const chartData = history.map((snapshot: any) => ({
       date: snapshot.date,
       score: snapshot.overallScore,
       titles: snapshot.categoryScores.titles,
@@ -306,7 +306,7 @@ export class SEOProgressTracker {
     const latest = { ...history[history.length - 1] };
     latest.date = new Date().toISOString().split('T')[0];
     latest.categoryScores[category as keyof typeof latest.categoryScores] += improvement;
-    latest.overallScore = Object.values(latest.categoryScores).reduce((sum, score) => sum + score, 0) / 5;
+    latest.overallScore = Object.values(latest.categoryScores).reduce((sum: any, score: any) => sum + score, 0) / 5;
     
     this.saveProgressSnapshot(latest);
   }

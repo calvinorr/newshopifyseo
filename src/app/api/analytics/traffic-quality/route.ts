@@ -18,12 +18,12 @@ export async function GET(request: NextRequest) {
     const summary = {
       totalSources: qualityScores.length,
       averageScore: qualityScores.length > 0 
-        ? Math.round(qualityScores.reduce((sum, score) => sum + score.score, 0) / qualityScores.length)
+        ? Math.round(qualityScores.reduce((sum: any, score: any) => sum + score.score, 0) / qualityScores.length)
         : 0,
       topPerformer: qualityScores[0] || null,
-      needsAttention: qualityScores.filter(score => score.score < 40).length,
-      improving: qualityScores.filter(score => score.trend === 'improving').length,
-      declining: qualityScores.filter(score => score.trend === 'declining').length,
+      needsAttention: qualityScores.filter((score: any) => score.score < 40).length,
+      improving: qualityScores.filter((score: any) => score.trend === 'improving').length,
+      declining: qualityScores.filter((score: any) => score.trend === 'declining').length,
     }
 
     return NextResponse.json({

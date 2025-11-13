@@ -108,7 +108,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Step 2: Apply changes with rate limiting
-    const batchUpdates = changes.map(change => ({
+    const batchUpdates = changes.map((change: any) => ({
       productId: change.productId,
       title: change.updates.title,
       metaDescription: change.updates.metaDescription,

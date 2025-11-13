@@ -94,9 +94,9 @@ export class SEOHealthChecker {
     const improvements: string[] = [];
     let affectedProducts = 0;
 
-    const shortTitles = products.filter(p => !p.title || p.title.length < 20);
-    const longTitles = products.filter(p => p.title && p.title.length > 70);
-    const missingKeywords = products.filter(p => 
+    const shortTitles = products.filter((p: any) => !p.title || p.title.length < 20);
+    const longTitles = products.filter((p: any) => p.title && p.title.length > 70);
+    const missingKeywords = products.filter((p: any) => 
       !this.hasKeywords(p.title, ['hand-dyed', 'yarn', 'alpaca', 'silk', 'natural'])
     );
 
@@ -138,19 +138,19 @@ export class SEOHealthChecker {
     const improvements: string[] = [];
     let affectedProducts = 0;
 
-    const shortDescriptions = products.filter(p => {
+    const shortDescriptions = products.filter((p: any) => {
       const desc = p.body_html || p.description || '';
       const cleanDesc = desc.replace(/<[^>]*>/g, '');
       return cleanDesc.length < 150;
     });
 
-    const veryShortDescriptions = products.filter(p => {
+    const veryShortDescriptions = products.filter((p: any) => {
       const desc = p.body_html || p.description || '';
       const cleanDesc = desc.replace(/<[^>]*>/g, '');
       return cleanDesc.length < 50;
     });
 
-    const missingCareInfo = products.filter(p => {
+    const missingCareInfo = products.filter((p: any) => {
       const desc = (p.body_html || p.description || '').toLowerCase();
       return !desc.includes('wash') && !desc.includes('care');
     });
@@ -193,9 +193,9 @@ export class SEOHealthChecker {
     const improvements: string[] = [];
     let affectedProducts = 0;
 
-    const noImages = products.filter(p => !p.images || p.images.length === 0);
-    const fewImages = products.filter(p => p.images && p.images.length < 3);
-    const missingAltText = products.filter(p => 
+    const noImages = products.filter((p: any) => !p.images || p.images.length === 0);
+    const fewImages = products.filter((p: any) => p.images && p.images.length < 3);
+    const missingAltText = products.filter((p: any) => 
       p.images && p.images.some((img: any) => !img.alt || !img.altText)
     );
 
@@ -237,9 +237,9 @@ export class SEOHealthChecker {
     const improvements: string[] = [];
     let affectedProducts = 0;
 
-    const missingCategories = products.filter(p => !p.product_type || p.product_type.trim() === '');
-    const missingVendor = products.filter(p => !p.vendor || p.vendor.trim() === '');
-    const poorHandles = products.filter(p => 
+    const missingCategories = products.filter((p: any) => !p.product_type || p.product_type.trim() === '');
+    const missingVendor = products.filter((p: any) => !p.vendor || p.vendor.trim() === '');
+    const poorHandles = products.filter((p: any) => 
       !p.handle || p.handle.includes('unsure') || p.handle.includes('copy')
     );
 
@@ -281,9 +281,9 @@ export class SEOHealthChecker {
     const improvements: string[] = [];
     let affectedProducts = 0;
 
-    const noTags = products.filter(p => !p.tags || p.tags.length === 0);
-    const fewTags = products.filter(p => p.tags && p.tags.length < 3);
-    const missingKeywordTags = products.filter(p => {
+    const noTags = products.filter((p: any) => !p.tags || p.tags.length === 0);
+    const fewTags = products.filter((p: any) => p.tags && p.tags.length < 3);
+    const missingKeywordTags = products.filter((p: any) => {
       const tags = Array.isArray(p.tags) ? p.tags.join(' ') : (p.tags || '');
       return !this.hasKeywords(tags.toLowerCase(), ['yarn', 'hand-dyed', 'natural']);
     });
@@ -324,7 +324,7 @@ export class SEOHealthChecker {
     const quickWins: QuickWin[] = [];
 
     // Title optimization quick win
-    const shortTitles = products.filter(p => !p.title || p.title.length < 20);
+    const shortTitles = products.filter((p: any) => !p.title || p.title.length < 20);
     if (shortTitles.length > 10) {
       quickWins.push({
         title: 'Optimize Product Titles',
@@ -339,7 +339,7 @@ export class SEOHealthChecker {
     }
 
     // Missing categories quick win
-    const missingCategories = products.filter(p => !p.product_type);
+    const missingCategories = products.filter((p: any) => !p.product_type);
     if (missingCategories.length > 10) {
       quickWins.push({
         title: 'Add Product Categories',
@@ -354,7 +354,7 @@ export class SEOHealthChecker {
     }
 
     // Tags quick win
-    const noTags = products.filter(p => !p.tags || p.tags.length === 0);
+    const noTags = products.filter((p: any) => !p.tags || p.tags.length === 0);
     if (noTags.length > 10) {
       quickWins.push({
         title: 'Add Missing Tags',
@@ -368,11 +368,11 @@ export class SEOHealthChecker {
       });
     }
 
-    return quickWins.sort((a, b) => {
-      const impactScore = { high: 3, medium: 2, low: 1 };
-      const difficultyScore = { easy: 3, medium: 2, hard: 1 };
-      const aScore = impactScore[a.impact] * difficultyScore[a.difficulty];
-      const bScore = impactScore[b.impact] * difficultyScore[b.difficulty];
+    return quickWins.sort((a: any, b: any) => {
+      const impactScore: Record<string, number> = { high: 3, medium: 2, low: 1 };
+      const difficultyScore: Record<string, number> = { easy: 3, medium: 2, hard: 1 };
+      const aScore = impactScore[a.impact as string] * difficultyScore[a.difficulty as string];
+      const bScore = impactScore[b.impact as string] * difficultyScore[b.difficulty as string];
       return bScore - aScore;
     });
   }
@@ -380,7 +380,7 @@ export class SEOHealthChecker {
   // Helper methods
   private hasKeywords(text: string, keywords: string[]): boolean {
     const lowerText = text.toLowerCase();
-    return keywords.some(keyword => lowerText.includes(keyword.toLowerCase()));
+    return keywords.some((keyword: any) => lowerText.includes(keyword.toLowerCase()));
   }
 
   private getStatusFromScore(score: number): 'critical' | 'needs-work' | 'good' | 'excellent' {
@@ -398,7 +398,7 @@ export class SEOHealthChecker {
 
   private countProductsNeedingHelp(products: any[]): number {
     // Products needing help in any major category
-    return products.filter(p => {
+    return products.filter((p: any) => {
       const titleShort = !p.title || p.title.length < 20;
       const descShort = !p.description || p.description.length < 150;
       const fewImages = !p.images || p.images.length < 3;
@@ -414,7 +414,7 @@ export class SEOHealthChecker {
   }
 
   private estimateTimeToFix(quickWins: QuickWin[]): string {
-    const totalProducts = quickWins.reduce((sum, qw) => sum + qw.affectedProducts, 0);
+    const totalProducts = quickWins.reduce((sum: any, qw: any) => sum + qw.affectedProducts, 0);
     const hours = Math.ceil(totalProducts * 3 / 60); // 3 minutes average per fix
     if (hours < 8) return `${hours} hours`;
     if (hours < 40) return `${Math.ceil(hours / 8)} days`;

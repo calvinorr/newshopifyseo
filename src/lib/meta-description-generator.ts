@@ -39,7 +39,7 @@ function extractKeywords(product: Product): string[] {
   const titleWords = product.title
     .toLowerCase()
     .split(/\s+/)
-    .filter(word => word.length > 3 && !['yarn', 'wool', 'cotton'].includes(word));
+    .filter((word: any) => word.length > 3 && !['yarn', 'wool', 'cotton'].includes(word));
 
   keywords.push(...titleWords.slice(0, 3));
 
@@ -47,8 +47,8 @@ function extractKeywords(product: Product): string[] {
   if (product.tags && product.tags.length > 0) {
     const tagKeywords = product.tags
       .split(',')
-      .map(tag => tag.trim().toLowerCase())
-      .filter(tag => tag.length > 3)
+      .map((tag: any) => tag.trim().toLowerCase())
+      .filter((tag: any) => tag.length > 3)
       .slice(0, 2);
 
     keywords.push(...tagKeywords);
@@ -77,7 +77,7 @@ function extractSellingPoints(bodyHtml?: string): string[] {
     /(hand-dyed|handmade|artisan)/i,
   ];
 
-  patterns.forEach(pattern => {
+  patterns.forEach((pattern: any) => {
     const match = text.match(pattern);
     if (match && match[0]) {
       sellingPoints.push(match[0].toLowerCase());
@@ -140,9 +140,9 @@ export function generateMetaDescription(product: Product): GeneratedMetaDescript
 
   // Choose CTA based on keywords
   let cta = ctas[0];
-  if (sellingPoints.some(sp => sp.includes('beginner') || sp.includes('easy'))) {
+  if (sellingPoints.some((sp: any) => sp.includes('beginner') || sp.includes('easy'))) {
     cta = ctas[2];
-  } else if (sellingPoints.some(sp => sp.includes('soft') || sp.includes('cozy'))) {
+  } else if (sellingPoints.some((sp: any) => sp.includes('soft') || sp.includes('cozy'))) {
     cta = ctas[3];
   }
 
@@ -175,7 +175,7 @@ export function generateMetaDescription(product: Product): GeneratedMetaDescript
  * Generate meta descriptions for multiple products
  */
 export function generateBulkMetaDescriptions(products: Product[]): GeneratedMetaDescription[] {
-  return products.map(product => generateMetaDescription(product));
+  return products.map((product: any) => generateMetaDescription(product));
 }
 
 /**
@@ -240,7 +240,7 @@ export function scoreMetaDescription(metaDescription: string, product: Product):
   // Check for keywords
   const titleKeywords = product.title.toLowerCase().split(/\s+/);
   const descriptionLower = metaDescription.toLowerCase();
-  const keywordsPresent = titleKeywords.filter(keyword => descriptionLower.includes(keyword)).length;
+  const keywordsPresent = titleKeywords.filter((keyword: any) => descriptionLower.includes(keyword)).length;
 
   if (keywordsPresent < 2) {
     issues.push('Few keywords from title included');

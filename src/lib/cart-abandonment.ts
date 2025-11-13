@@ -136,7 +136,7 @@ async function getRecoveredOrderData(storeId: string, startDate: Date, endDate: 
 
 function calculateAbandonmentSummary(cartData: any[], orderData: any[]) {
   const ordersByCustomer = new Map();
-  orderData.forEach(order => {
+  orderData.forEach((order: any) => {
     const key = order.customerId || order.email;
     if (key) {
       if (!ordersByCustomer.has(key)) {
@@ -186,10 +186,10 @@ function identifyAbandonmentReasons(cartData: any[]): AbandonmentReason[] {
   const reasons: AbandonmentReason[] = [];
   
   // Analyze patterns to infer abandonment reasons
-  const abandonedCarts = cartData.filter(cart => cart.abandoned);
+  const abandonedCarts = cartData.filter((cart: any) => cart.abandoned);
   
   // Shipping cost shock (high cart value, quick abandonment)
-  const shippingShockCarts = abandonedCarts.filter(cart => {
+  const shippingShockCarts = abandonedCarts.filter((cart: any) => {
     const touchpoints = cart.touchpoints || [];
     const hasShippingView = touchpoints.some((t: any) => 
       t.touchpointData?.page?.includes('shipping') || 
@@ -204,7 +204,7 @@ function identifyAbandonmentReasons(cartData: any[]): AbandonmentReason[] {
       reason: 'shipping_cost',
       frequency: shippingShockCarts.length,
       percentage: (shippingShockCarts.length / abandonedCarts.length) * 100,
-      avgCartValue: shippingShockCarts.reduce((sum, cart) => sum + cart.cartValue, 0) / shippingShockCarts.length,
+      avgCartValue: shippingShockCarts.reduce((sum: any, cart: any) => sum + cart.cartValue, 0) / shippingShockCarts.length,
       confidence: 0.8,
       evidence: ['Abandonment after viewing shipping costs', 'Short session duration'],
       recommendation: 'Offer free shipping threshold, show shipping costs early, or provide shipping calculator'
@@ -212,7 +212,7 @@ function identifyAbandonmentReasons(cartData: any[]): AbandonmentReason[] {
   }
 
   // Checkout complexity (many checkout-related touchpoints)
-  const checkoutComplexityCarts = abandonedCarts.filter(cart => {
+  const checkoutComplexityCarts = abandonedCarts.filter((cart: any) => {
     const checkoutTouchpoints = (cart.touchpoints || []).filter((t: any) => 
       t.touchpointType === 'checkout_started' || 
       t.touchpointData?.page?.includes('checkout')
@@ -225,7 +225,7 @@ function identifyAbandonmentReasons(cartData: any[]): AbandonmentReason[] {
       reason: 'checkout_complexity',
       frequency: checkoutComplexityCarts.length,
       percentage: (checkoutComplexityCarts.length / abandonedCarts.length) * 100,
-      avgCartValue: checkoutComplexityCarts.reduce((sum, cart) => sum + cart.cartValue, 0) / checkoutComplexityCarts.length,
+      avgCartValue: checkoutComplexityCarts.reduce((sum: any, cart: any) => sum + cart.cartValue, 0) / checkoutComplexityCarts.length,
       confidence: 0.7,
       evidence: ['Multiple checkout interactions before abandonment', 'Extended time in checkout'],
       recommendation: 'Simplify checkout process, add guest checkout, reduce required fields'
@@ -233,7 +233,7 @@ function identifyAbandonmentReasons(cartData: any[]): AbandonmentReason[] {
   }
 
   // Mobile experience issues (high mobile abandonment)
-  const mobileCarts = abandonedCarts.filter(cart => {
+  const mobileCarts = abandonedCarts.filter((cart: any) => {
     return (cart.touchpoints || []).some((t: any) => 
       t.touchpointData?.userAgent?.includes('Mobile') || 
       t.touchpointData?.device === 'mobile'
@@ -245,7 +245,7 @@ function identifyAbandonmentReasons(cartData: any[]): AbandonmentReason[] {
       reason: 'mobile_experience',
       frequency: mobileCarts.length,
       percentage: (mobileCarts.length / abandonedCarts.length) * 100,
-      avgCartValue: mobileCarts.reduce((sum, cart) => sum + cart.cartValue, 0) / mobileCarts.length,
+      avgCartValue: mobileCarts.reduce((sum: any, cart: any) => sum + cart.cartValue, 0) / mobileCarts.length,
       confidence: 0.6,
       evidence: ['High mobile abandonment rate', 'Mobile user behavior patterns'],
       recommendation: 'Optimize mobile checkout experience, improve mobile page loading speed'
@@ -253,7 +253,7 @@ function identifyAbandonmentReasons(cartData: any[]): AbandonmentReason[] {
   }
 
   // Price sensitivity (high cart values abandoned quickly)
-  const priceSensitiveCarts = abandonedCarts.filter(cart => {
+  const priceSensitiveCarts = abandonedCarts.filter((cart: any) => {
     return cart.cartValue > 100 && (cart.touchpoints || []).length <= 3;
   });
 
@@ -262,22 +262,22 @@ function identifyAbandonmentReasons(cartData: any[]): AbandonmentReason[] {
       reason: 'pricing',
       frequency: priceSensitiveCarts.length,
       percentage: (priceSensitiveCarts.length / abandonedCarts.length) * 100,
-      avgCartValue: priceSensitiveCarts.reduce((sum, cart) => sum + cart.cartValue, 0) / priceSensitiveCarts.length,
+      avgCartValue: priceSensitiveCarts.reduce((sum: any, cart: any) => sum + cart.cartValue, 0) / priceSensitiveCarts.length,
       confidence: 0.6,
       evidence: ['High-value carts abandoned quickly', 'Minimal engagement before abandonment'],
       recommendation: 'Highlight value proposition, offer payment plans, add price comparison'
     });
   }
 
-  return reasons.sort((a, b) => b.frequency - a.frequency);
+  return reasons.sort((a: any, b: any) => b.frequency - a.frequency);
 }
 
 function generateRecoveryOpportunities(cartData: any[], reasons: AbandonmentReason[]): RecoveryOpportunity[] {
   const opportunities: RecoveryOpportunity[] = [];
-  const abandonedCarts = cartData.filter(cart => cart.abandoned);
+  const abandonedCarts = cartData.filter((cart: any) => cart.abandoned);
 
   // Email campaign for recent abandonment
-  const recentAbandonment = abandonedCarts.filter(cart => {
+  const recentAbandonment = abandonedCarts.filter((cart: any) => {
     const hoursSince = (Date.now() - cart.abandonmentTime.getTime()) / (1000 * 60 * 60);
     return hoursSince < 24 && cart.customerEmail;
   });
@@ -287,14 +287,14 @@ function generateRecoveryOpportunities(cartData: any[], reasons: AbandonmentReas
       type: 'email_campaign',
       priority: 'high',
       targetSegment: 'Recent cart abandoners with email',
-      potentialRevenue: recentAbandonment.reduce((sum, cart) => sum + cart.cartValue * 0.25, 0),
+      potentialRevenue: recentAbandonment.reduce((sum: any, cart: any) => sum + cart.cartValue * 0.25, 0),
       expectedRecoveryRate: 0.25,
       implementation: 'Send personalized email within 1-3 hours with cart contents and gentle reminder'
     });
   }
 
   // Shipping cost recovery
-  const shippingIssue = reasons.find(r => r.reason === 'shipping_cost');
+  const shippingIssue = reasons.find((r: any) => r.reason === 'shipping_cost');
   if (shippingIssue) {
     opportunities.push({
       type: 'free_shipping',
@@ -307,19 +307,19 @@ function generateRecoveryOpportunities(cartData: any[], reasons: AbandonmentReas
   }
 
   // Discount for high-value abandonments
-  const highValueCarts = abandonedCarts.filter(cart => cart.cartValue > 200);
+  const highValueCarts = abandonedCarts.filter((cart: any) => cart.cartValue > 200);
   if (highValueCarts.length > 0) {
     opportunities.push({
       type: 'discount_offer',
       priority: 'medium',
       targetSegment: 'High-value cart abandoners',
-      potentialRevenue: highValueCarts.reduce((sum, cart) => sum + cart.cartValue * 0.9 * 0.2, 0), // 10% discount, 20% recovery
+      potentialRevenue: highValueCarts.reduce((sum: any, cart: any) => sum + cart.cartValue * 0.9 * 0.2, 0), // 10% discount, 20% recovery
       expectedRecoveryRate: 0.2,
       implementation: 'Send 10-15% discount code for carts over $200'
     });
   }
 
-  return opportunities.sort((a, b) => b.potentialRevenue - a.potentialRevenue);
+  return opportunities.sort((a: any, b: any) => b.potentialRevenue - a.potentialRevenue);
 }
 
 function analyzeTimeBasedPatterns(cartData: any[], orderData: any[]): TimeBasedAbandonmentInsight[] {
@@ -330,16 +330,16 @@ function analyzeTimeBasedPatterns(cartData: any[], orderData: any[]): TimeBasedA
     { label: '7d+', min: 168, max: Infinity }
   ];
 
-  return timeframes.map(timeframe => {
-    const cartsInTimeframe = cartData.filter(cart => {
+  return timeframes.map((timeframe: any) => {
+    const cartsInTimeframe = cartData.filter((cart: any) => {
       const hoursSince = (Date.now() - cart.abandonmentTime.getTime()) / (1000 * 60 * 60);
       return hoursSince >= timeframe.min && hoursSince < timeframe.max;
     });
 
-    const recoveredInTimeframe = cartsInTimeframe.filter(cart => !cart.abandoned);
+    const recoveredInTimeframe = cartsInTimeframe.filter((cart: any) => !cart.abandoned);
     const recoveryRate = cartsInTimeframe.length > 0 ? recoveredInTimeframe.length / cartsInTimeframe.length : 0;
     const avgCartValue = cartsInTimeframe.length > 0 
-      ? cartsInTimeframe.reduce((sum, cart) => sum + cart.cartValue, 0) / cartsInTimeframe.length 
+      ? cartsInTimeframe.reduce((sum: any, cart: any) => sum + cart.cartValue, 0) / cartsInTimeframe.length 
       : 0;
 
     let bestAction = 'Email reminder';

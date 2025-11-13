@@ -122,7 +122,7 @@ export class CompetitiveBenchmarkingService {
     opportunities.push(...this.identifyContentOpportunities(storeData));
 
     // Sort by potential impact
-    return opportunities.sort((a, b) => 
+    return opportunities.sort((a: any, b: any) => 
       b.potentialImpact.revenue - a.potentialImpact.revenue
     );
   }
@@ -139,7 +139,7 @@ export class CompetitiveBenchmarkingService {
     recommendations: string[];
   }> {
     const positions = await this.calculateCompetitivePosition(storeMetrics);
-    const avgPercentile = positions.reduce((sum, p) => sum + p.percentile, 0) / positions.length;
+    const avgPercentile = positions.reduce((sum: any, p: any) => sum + p.percentile, 0) / positions.length;
     
     const overall = this.getOverallRating(avgPercentile);
     const opportunities = await this.identifyMarketOpportunities(storeMetrics, positions);
@@ -169,7 +169,7 @@ export class CompetitiveBenchmarkingService {
   }[]> {
     // In production, this would fetch real competitor data
     // For now, return simulated data
-    return competitors.map(competitor => ({
+    return competitors.map((competitor: any) => ({
       competitor,
       changes: [
         {
@@ -352,7 +352,7 @@ export class CompetitiveBenchmarkingService {
     const recommendations: string[] = [];
 
     // Add position-based recommendations
-    const weakAreas = positions.filter(p => p.percentile < 50);
+    const weakAreas = positions.filter((p: any) => p.percentile < 50);
     if (weakAreas.length > 0) {
       recommendations.push(
         `Focus on improving ${weakAreas[0].metric} - biggest competitive gap`
@@ -361,7 +361,7 @@ export class CompetitiveBenchmarkingService {
 
     // Add opportunity-based recommendations
     if (opportunities.length > 0) {
-      const easiest = opportunities.find(o => o.difficulty === 'easy');
+      const easiest = opportunities.find((o: any) => o.difficulty === 'easy');
       if (easiest) {
         recommendations.push(
           `Quick win: ${easiest.title} - ${easiest.potentialImpact.timeToImpact}`
@@ -370,7 +370,7 @@ export class CompetitiveBenchmarkingService {
     }
 
     // Add trend-based recommendations
-    const declining = positions.filter(p => p.trend === 'declining');
+    const declining = positions.filter((p: any) => p.trend === 'declining');
     if (declining.length > 0) {
       recommendations.push(
         `Address declining ${declining[0].metric} before it impacts performance`

@@ -109,17 +109,17 @@ export class KeywordResearcher {
     ];
 
     // Calculate category metrics
-    categories.forEach(category => {
-      category.totalSearchVolume = category.keywords.reduce((sum, kw) => sum + kw.searchVolume, 0);
-      category.avgDifficulty = category.keywords.reduce((sum, kw) => sum + kw.difficulty, 0) / category.keywords.length;
+    categories.forEach((category: any) => {
+      category.totalSearchVolume = category.keywords.reduce((sum: any, kw: any) => sum + kw.searchVolume, 0);
+      category.avgDifficulty = category.keywords.reduce((sum: any, kw: any) => sum + kw.difficulty, 0) / category.keywords.length;
       category.opportunityScore = this.calculateOpportunityScore(category);
     });
 
-    return categories.sort((a, b) => b.opportunityScore - a.opportunityScore);
+    return categories.sort((a: any, b: any) => b.opportunityScore - a.opportunityScore);
   }
 
   private analyzeKeywordSet(keywordData: any[], products: any[]): KeywordOpportunity[] {
-    return keywordData.map(kw => {
+    return keywordData.map((kw: any) => {
       const relevance = this.calculateRelevanceScore(kw.keyword, products);
       const currentRank = this.estimateCurrentRanking(kw.keyword, products);
       
@@ -144,14 +144,14 @@ export class KeywordResearcher {
     const keywordTerms = keyword.toLowerCase().split(' ');
     let relevanceScore = 0;
     
-    products.forEach(product => {
+    products.forEach((product: any) => {
       const title = product.title?.toLowerCase() || '';
       const description = product.body_html?.toLowerCase() || '';
       const tags = (product.tags || '').toLowerCase();
       
       const content = `${title} ${description} ${tags}`;
       
-      keywordTerms.forEach(term => {
+      keywordTerms.forEach((term: any) => {
         if (content.includes(term)) {
           relevanceScore += 10; // Points per matching term per product
         }
@@ -231,7 +231,7 @@ export class KeywordResearcher {
     // Score based on search volume, difficulty, and money potential
     const volumeScore = Math.min(50, category.totalSearchVolume / 1000);
     const difficultyScore = Math.max(0, 50 - category.avgDifficulty);
-    const moneyKeywords = category.keywords.filter(kw => kw.isMoneyKeyword).length;
+    const moneyKeywords = category.keywords.filter((kw: any) => kw.isMoneyKeyword).length;
     const moneyScore = (moneyKeywords / category.keywords.length) * 50;
     
     return volumeScore + difficultyScore + moneyScore;

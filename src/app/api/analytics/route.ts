@@ -130,7 +130,7 @@ export async function POST(request: NextRequest) {
     
     const topLocations = Object.entries(locationCounts)
       .map(([country, count]) => ({ country, count }))
-      .sort((a, b) => b.count - a.count)
+      .sort((a: any, b: any) => b.count - a.count)
       .slice(0, 5);
     
     // Process channel attribution for each order
@@ -210,7 +210,7 @@ export async function POST(request: NextRequest) {
         returningCustomers: data.returningCustomers.size,
         shareOfRevenue: totalRevenue > 0 ? (data.revenue / totalRevenue) * 100 : 0,
       }))
-      .sort((a, b) => b.revenue - a.revenue); // Sort by revenue (highest first)
+      .sort((a: any, b: any) => b.revenue - a.revenue); // Sort by revenue (highest first)
     
     const analyticsData: ExtendedAnalyticsData = {
       sales: {

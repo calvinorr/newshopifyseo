@@ -249,15 +249,15 @@ function calculateSessionMetrics(touchpoints: any[]) {
   
   // Calculate metrics
   const totalSessions = sessionArray.length;
-  const bouncedSessions = sessionArray.filter(s => s.pageViews === 1).length;
-  const totalSessionDuration = sessionArray.reduce((sum, session) => {
+  const bouncedSessions = sessionArray.filter((s: any) => s.pageViews === 1).length;
+  const totalSessionDuration = sessionArray.reduce((sum: any, session: any) => {
     return sum + (session.endTime.getTime() - session.startTime.getTime()) / 1000;
   }, 0);
-  const totalPageViews = sessionArray.reduce((sum, session) => sum + session.pageViews, 0);
+  const totalPageViews = sessionArray.reduce((sum: any, session: any) => sum + session.pageViews, 0);
   
   // Count return visitors (customers with multiple sessions)
   const returnVisitors = Array.from(customerSessions.values())
-    .filter(sessions => sessions.size > 1).length;
+    .filter((sessions: any) => sessions.size > 1).length;
 
   return {
     uniqueVisitors: totalSessions,
@@ -305,7 +305,7 @@ async function getActiveTrafficSources(storeId: string): Promise<string[]> {
     distinct: ['utmSource'],
   });
 
-  return result.map(r => r.utmSource!).filter(Boolean);
+  return result.map((r: any) => r.utmSource!).filter(Boolean);
 }
 
 // AC-2B-5: Get quality scores for dashboard display
@@ -341,5 +341,5 @@ export async function getTrafficQualityScores(storeId: string): Promise<TrafficQ
     }
   }
 
-  return scores.sort((a, b) => b.score - a.score); // Sort by score descending
+  return scores.sort((a: any, b: any) => b.score - a.score); // Sort by score descending
 }

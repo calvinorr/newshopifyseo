@@ -201,10 +201,10 @@ export class ABTestingService {
     ideas.push(...this.generateCTATests());
     
     // Sort by priority and expected impact
-    return ideas.sort((a, b) => {
-      const priorityScore = { critical: 4, high: 3, medium: 2, low: 1 };
-      const aScore = priorityScore[a.priority] * a.expectedImpact.improvement;
-      const bScore = priorityScore[b.priority] * b.expectedImpact.improvement;
+    return ideas.sort((a: any, b: any) => {
+      const priorityScore: Record<string, number> = { critical: 4, high: 3, medium: 2, low: 1 };
+      const aScore = priorityScore[a.priority as string] * a.expectedImpact.improvement;
+      const bScore = priorityScore[b.priority as string] * b.expectedImpact.improvement;
       return bScore - aScore;
     });
   }
@@ -388,11 +388,11 @@ export class ABTestingService {
     const ideas: TestIdea[] = [];
     
     // Find products with high views but low conversion
-    const lowConverters = products.filter(p => 
+    const lowConverters = products.filter((p: any) => 
       p.views > 100 && (p.sales / p.views) < 0.02
     );
     
-    lowConverters.forEach(product => {
+    lowConverters.forEach((product: any) => {
       ideas.push({
         id: `price_test_${product.id}`,
         title: `Test 10% price reduction for ${product.title}`,

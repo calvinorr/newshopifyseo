@@ -51,17 +51,17 @@ export async function GET(request: NextRequest) {
 
         const overview = {
           trafficQuality: {
-            averageScore: quality.reduce((sum, s) => sum + s.score, 0) / quality.length || 0,
+            averageScore: quality.reduce((sum: any, s: any) => sum + s.score, 0) / quality.length || 0,
             topSource: quality[0] || null,
-            needsAttention: quality.filter(s => s.score < 40).length,
-            improving: quality.filter(s => s.trend === 'improving').length,
+            needsAttention: quality.filter((s: any) => s.score < 40).length,
+            improving: quality.filter((s: any) => s.trend === 'improving').length,
           },
           conversionFunnel: {
             overallRate: (funnel.overallConversionRate * 100).toFixed(2),
             totalEntrants: funnel.totalEntrants,
             completions: funnel.completions,
             bottlenecks: funnel.bottlenecks.length,
-            criticalBottlenecks: funnel.bottlenecks.filter(b => b.severity === 'critical').length,
+            criticalBottlenecks: funnel.bottlenecks.filter((b: any) => b.severity === 'critical').length,
           },
           cartAbandonment: abandonment ? {
             rate: (abandonment.summary.abandonmentRate * 100).toFixed(1),
@@ -71,8 +71,8 @@ export async function GET(request: NextRequest) {
           } : null,
           alerts: {
             total: alerts.length,
-            critical: alerts.filter(a => a.severity === 'critical').length,
-            unacknowledged: alerts.filter(a => !a.acknowledged).length,
+            critical: alerts.filter((a: any) => a.severity === 'critical').length,
+            unacknowledged: alerts.filter((a: any) => !a.acknowledged).length,
             recentAlerts: alerts.slice(0, 3),
           }
         }

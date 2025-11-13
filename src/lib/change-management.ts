@@ -68,10 +68,10 @@ export function getChangeHistory(): ChangeHistoryEntry[] {
     const history = JSON.parse(stored) as ChangeHistoryEntry[];
 
     // Convert string dates back to Date objects
-    return history.map(entry => ({
+    return history.map((entry: any) => ({
       ...entry,
       timestamp: new Date(entry.timestamp),
-      backups: entry.backups.map(backup => ({
+      backups: entry.backups.map((backup: any) => ({
         ...backup,
         timestamp: new Date(backup.timestamp),
         expiresAt: new Date(backup.expiresAt),
@@ -103,14 +103,14 @@ export function cleanupExpiredChanges(): void {
   const history = getChangeHistory();
   const now = new Date();
 
-  const activeHistory = history.filter(entry => {
-    const hasValidBackups = entry.backups.some(backup => backup.expiresAt > now);
+  const activeHistory = history.filter((entry: any) => {
+    const hasValidBackups = entry.backups.some((backup: any) => backup.expiresAt > now);
     return hasValidBackups;
   });
 
   // Update backups to reflect expiry
-  activeHistory.forEach(entry => {
-    entry.backups = entry.backups.map(backup => ({
+  activeHistory.forEach((entry: any) => {
+    entry.backups = entry.backups.map((backup: any) => ({
       ...backup,
       canRollback: backup.expiresAt > now,
     }));
@@ -186,7 +186,7 @@ export function recordChange(
  */
 export function getChangeById(changeId: string): ChangeHistoryEntry | null {
   const history = getChangeHistory();
-  return history.find(entry => entry.id === changeId) || null;
+  return history.find((entry: any) => entry.id === changeId) || null;
 }
 
 /**
@@ -196,8 +196,8 @@ export function getRollbackableChanges(): ChangeHistoryEntry[] {
   cleanupExpiredChanges();
   const history = getChangeHistory();
 
-  return history.filter(entry => {
-    return entry.backups.some(backup => backup.canRollback);
+  return history.filter((entry: any) => {
+    return entry.backups.some((backup: any) => backup.canRollback);
   });
 }
 
@@ -209,7 +209,7 @@ export function canRollbackChange(changeId: string): boolean {
   if (!change) return false;
 
   const now = new Date();
-  return change.backups.some(backup => backup.expiresAt > now);
+  return change.backups.some((backup: any) => backup.expiresAt > now);
 }
 
 /**
@@ -227,11 +227,11 @@ export function getRollbackPreview(changeId: string): {
   if (!change) return null;
 
   const now = new Date();
-  const rollbackableBackups = change.backups.filter(backup => backup.expiresAt > now);
+  const rollbackableBackups = change.backups.filter((backup: any) => backup.expiresAt > now);
 
   return {
     productsToRestore: rollbackableBackups.length,
-    changes: rollbackableBackups.map(backup => ({
+    changes: rollbackableBackups.map((backup: any) => ({
       productId: backup.productId,
       currentValues: backup.newValues as Record<string, string | undefined>,
       restoredValues: backup.originalValues as Record<string, string | undefined>,
@@ -247,7 +247,7 @@ export function markChangeAsRolledBack(changeId: string): void {
   const changeIndex = history.findIndex(entry => entry.id === changeId);
 
   if (changeIndex !== -1) {
-    history[changeIndex].backups.forEach(backup => {
+    history[changeIndex].backups.forEach((backup: any) => {
       backup.canRollback = false;
     });
 
@@ -284,7 +284,7 @@ export function getChangeStats(): ChangeStats {
 
   const uniqueProducts = new Set<string>();
 
-  history.forEach(entry => {
+  history.forEach((entry: any) => {
     // Count by time
     if (entry.timestamp > oneDayAgo) stats.last24Hours++;
     if (entry.timestamp > sevenDaysAgo) stats.last7Days++;
@@ -293,10 +293,10 @@ export function getChangeStats(): ChangeStats {
     stats.byType[entry.changeType] = (stats.byType[entry.changeType] || 0) + 1;
 
     // Count rollbackable
-    if (entry.backups.some(b => b.canRollback)) stats.rollbackable++;
+    if (entry.backups.some((b: any) => b.canRollback)) stats.rollbackable++;
 
     // Track unique products
-    entry.backups.forEach(backup => uniqueProducts.add(backup.productId));
+    entry.backups.forEach((backup: any) => uniqueProducts.add(backup.productId));
   });
 
   stats.productsModified = uniqueProducts.size;

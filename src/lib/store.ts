@@ -113,7 +113,7 @@ export const useAnalyticsStore = create<AnalyticsStore>()(
   // Channel helper functions
   getChannelByName: (channelName: ChannelKey) => {
     const data = get().analyticsData;
-    return data?.channels?.find(c => c.channel === channelName);
+    return data?.channels?.find((c: any) => c.channel === channelName);
   },
 
   getTopChannels: (limit = 10) => {
@@ -123,7 +123,7 @@ export const useAnalyticsStore = create<AnalyticsStore>()(
 
   getTotalChannelRevenue: () => {
     const data = get().analyticsData;
-    return data?.channels?.reduce((sum, c) => sum + c.revenue, 0) || 0;
+    return data?.channels?.reduce((sum: any, c: any) => sum + c.revenue, 0) || 0;
   },
     }),
     {

@@ -229,13 +229,13 @@ export class PredictiveAnalyticsService {
     // Calculate trend and seasonality
     const trend = this.calculateRevenueTrend(historicalRevenue);
     const seasonality = this.calculateSeasonality(historicalRevenue);
-    const average = historicalRevenue.reduce((sum, r) => sum + r.amount, 0) / historicalRevenue.length;
+    const average = historicalRevenue.reduce((sum: any, r: any) => sum + r.amount, 0) / historicalRevenue.length;
     
     // Generate prediction
     const predicted = average * trend.factor * seasonality;
     
     // Calculate confidence interval (simplified)
-    const variance = this.calculateVariance(historicalRevenue.map(r => r.amount));
+    const variance = this.calculateVariance(historicalRevenue.map((r: any) => r.amount));
     const stdDev = Math.sqrt(variance);
     const confidenceInterval = {
       lower: predicted - (stdDev * 1.96), // 95% confidence
@@ -478,7 +478,7 @@ export class PredictiveAnalyticsService {
 
   private calculateAverageDailySales(history: { date: Date; quantity: number }[]): number {
     if (history.length === 0) return 0;
-    const total = history.reduce((sum, h) => sum + h.quantity, 0);
+    const total = history.reduce((sum: any, h: any) => sum + h.quantity, 0);
     return total / history.length;
   }
 
@@ -491,12 +491,12 @@ export class PredictiveAnalyticsService {
     // Simple linear regression
     const n = history.length;
     const x = history.map((_, i) => i);
-    const y = history.map(h => h.quantity);
+    const y = history.map((h: any) => h.quantity);
     
-    const sumX = x.reduce((a, b) => a + b, 0);
-    const sumY = y.reduce((a, b) => a + b, 0);
+    const sumX = x.reduce((a: any, b: any) => a + b, 0);
+    const sumY = y.reduce((a: any, b: any) => a + b, 0);
     const sumXY = x.reduce((sum, xi, i) => sum + xi * y[i], 0);
-    const sumX2 = x.reduce((sum, xi) => sum + xi * xi, 0);
+    const sumX2 = x.reduce((sum: any, xi: any) => sum + xi * xi, 0);
     
     const slope = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
     const avgY = sumY / n;
@@ -514,7 +514,7 @@ export class PredictiveAnalyticsService {
     const monthlyAverages: number[] = new Array(12).fill(0);
     const monthCounts: number[] = new Array(12).fill(0);
     
-    history.forEach(h => {
+    history.forEach((h: any) => {
       const month = h.date.getMonth();
       monthlyAverages[month] += h.quantity;
       monthCounts[month]++;
@@ -526,7 +526,7 @@ export class PredictiveAnalyticsService {
       }
     }
     
-    const overallAverage = history.reduce((sum, h) => sum + h.quantity, 0) / history.length;
+    const overallAverage = history.reduce((sum: any, h: any) => sum + h.quantity, 0) / history.length;
     const currentMonthAverage = monthlyAverages[currentMonth] || overallAverage;
     
     return currentMonthAverage / overallAverage || 1;
@@ -559,8 +559,8 @@ export class PredictiveAnalyticsService {
   } {
     if (history.length < 2) return { direction: 'stable', factor: 1 };
     
-    const recentAvg = history.slice(-7).reduce((sum, h) => sum + h.amount, 0) / 7;
-    const overallAvg = history.reduce((sum, h) => sum + h.amount, 0) / history.length;
+    const recentAvg = history.slice(-7).reduce((sum: any, h: any) => sum + h.amount, 0) / 7;
+    const overallAvg = history.reduce((sum: any, h: any) => sum + h.amount, 0) / history.length;
     
     const factor = recentAvg / overallAvg;
     
@@ -574,28 +574,28 @@ export class PredictiveAnalyticsService {
     const currentMonth = new Date().getMonth();
     const currentYear = new Date().getFullYear();
     
-    const thisYearData = history.filter(h => 
+    const thisYearData = history.filter((h: any) => 
       h.date.getFullYear() === currentYear && 
       h.date.getMonth() === currentMonth
     );
     
-    const lastYearData = history.filter(h => 
+    const lastYearData = history.filter((h: any) => 
       h.date.getFullYear() === currentYear - 1 && 
       h.date.getMonth() === currentMonth
     );
     
     if (lastYearData.length === 0) return 1;
     
-    const thisYearAvg = thisYearData.reduce((sum, h) => sum + h.amount, 0) / Math.max(thisYearData.length, 1);
-    const lastYearAvg = lastYearData.reduce((sum, h) => sum + h.amount, 0) / lastYearData.length;
+    const thisYearAvg = thisYearData.reduce((sum: any, h: any) => sum + h.amount, 0) / Math.max(thisYearData.length, 1);
+    const lastYearAvg = lastYearData.reduce((sum: any, h: any) => sum + h.amount, 0) / lastYearData.length;
     
     return thisYearAvg / lastYearAvg || 1;
   }
 
   private calculateVariance(values: number[]): number {
-    const mean = values.reduce((sum, v) => sum + v, 0) / values.length;
-    const squaredDiffs = values.map(v => Math.pow(v - mean, 2));
-    return squaredDiffs.reduce((sum, v) => sum + v, 0) / values.length;
+    const mean = values.reduce((sum: any, v: any) => sum + v, 0) / values.length;
+    const squaredDiffs = values.map((v: any) => Math.pow(v - mean, 2));
+    return squaredDiffs.reduce((sum: any, v: any) => sum + v, 0) / values.length;
   }
 }
 
