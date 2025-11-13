@@ -128,7 +128,7 @@ export async function checkPerformanceAlerts(storeId: string): Promise<Alert[]> 
 
 async function getActiveAlertRules(storeId: string): Promise<AlertRule[]> {
   // For MVP, use default rules. In production, these would be stored in database
-  return DEFAULT_ALERT_RULES.map(rule => ({
+  return DEFAULT_ALERT_RULES.map((rule: any) => ({
     ...rule,
     id: `${storeId}_${rule.metric}_${rule.condition}`,
     storeId,
@@ -292,8 +292,8 @@ async function getBounceRate(storeId: string, start: Date, end: Date): Promise<n
   });
   
   const totalSessions = sessions.length;
-  const bouncedSessions = sessions.filter(s => s._count.id === 1).length;
-  
+  const bouncedSessions = sessions.filter((s: any) => s._count.id === 1).length;
+
   return totalSessions > 0 ? (bouncedSessions / totalSessions) * 100 : 0;
 }
 
@@ -442,5 +442,5 @@ export async function sendAlert(alert: Alert, notificationMethods: string[] = ['
 // Get recent alerts for dashboard
 export async function getRecentAlerts(storeId: string, limit = 10): Promise<Alert[]> {
   const alertsJson = await redis.lrange(`alerts:${storeId}`, 0, limit - 1);
-  return alertsJson.map(json => JSON.parse(json));
+  return alertsJson.map((json: string) => JSON.parse(json));
 }
